@@ -126,7 +126,7 @@
     <!-- Microsoft pane -->
     <div class="ss-pane" id="pane-ms" role="tabpanel">
       <div class="mb-4">
-        <p class="eyebrow eyebrow--rule">acquisitions &middot; last 12 months</p>
+        <p class="eyebrow eyebrow--rule">acquisitions &middot; since launch</p>
         <h3 class="ss-pane-h">Downloads, not page views</h3>
         <p class="lead-2 mb-0">Each app's real acquisition funnel from Partner Center: how many people saw the store listing (<em>page views</em>), tried to install, actually installed (<em>downloads</em>), then launched it. <strong>Downloads = successful installs</strong> &mdash; the honest &ldquo;someone got the app&rdquo; count, which sits well below page views.</p>
         <p class="tracker-note mb-0">Hand-read from the Partner Center acquisitions report &mdash; a personal Microsoft account has no Entra app for the automated API, so this is a snapshot rather than a nightly pull.</p>
@@ -490,7 +490,6 @@
       }).catch(function () { emptyState("Couldn't load the download snapshots."); });
 
     function render(apps) {
-      setStoreCount("ms", apps.reduce(function (t, a) { return t + (a.downloads || 0); }, 0), "downloads");
       // The headline `downloads` field is Partner Center's LAST 12 MONTHS, a rolling window that
       // falls when an old busy week ages out — it read "-16" the day it was last refreshed, which
       // is not what anyone means by a total. Summing the weekly install rows gives every install
@@ -510,6 +509,10 @@
       }, [null, null]);
       GRAND.msApps = apps.length;
       setGrand("ms", msRows, apps.length, days[0], days[1]);
+      // Same figure as the Microsoft card above it. This used to be the sum of each app's
+      // last-12-months funnel, so the button and the card disagreed (1,891 vs 2,038 on
+      // 2026-11-28) while sitting a few pixels apart.
+      setStoreCount("ms", msRows, "successful installs since launch");
       var overview = buildOverview(apps);
       var tabs = document.createElement("div"); tabs.className = "ss-tabs";
       var body = document.createElement("div");
@@ -560,40 +563,47 @@
     // Aggregate strip above the tabs: totals across every tracked app, plus a
     // one-glance comparison so you don't have to click through each tab to see
     // which app is actually pulling downloads.
+    // Lifetime figures: every weekly row since launch. Partner Center's funnel
+    // (a.downloads etc.) is only the last 12 months and falls as old weeks age
+    // out; the owner wants the lifetime count shown (2026-11-28).
+    function msLife(a) {
+      return (a.rows && a.rows.length)
+        ? a.rows.reduce(function (t, r) { return t + (r.installs || 0); }, 0) : (a.downloads || 0);
+    }
+    function msLifeViews(a) {
+      return (a.page_view_rows && a.page_view_rows.length)
+        ? a.page_view_rows.reduce(function (t, r) { return t + (r.views || 0); }, 0) : (a.page_views || 0);
+    }
     function buildOverview(apps) {
-      var totalDownloads = 0, totalViews = 0, totalAttempts = 0, prevTotalDownloads = 0, havePrev = false;
+      var totalDownloads = 0, totalViews = 0, yrDownloads = 0, totalAttempts = 0;
       apps.forEach(function (a) {
-        totalDownloads += a.downloads || 0;
-        totalViews += a.page_views || 0;
+        totalDownloads += msLife(a);
+        totalViews += msLifeViews(a);
+        yrDownloads += a.downloads || 0;
         totalAttempts += a.install_attempts || 0;
-        // Same rule as the per-app tiles: a baseline counts only when it is
-        // provably a different Partner Center export.
-        var p = a.prev;
-        var usable = p && p.funnel_read_utc && p.funnel_read_utc !== a.funnel_read_utc;
-        if (usable) { havePrev = true; prevTotalDownloads += p.downloads || 0; }
-        else { prevTotalDownloads += a.downloads || 0; }
       });
-      var rate = totalAttempts ? Math.round(100 * totalDownloads / totalAttempts) : 0;
+      // Attempts exist only for the 12-month funnel, so the rate stays on that window.
+      var rate = totalAttempts ? Math.round(100 * yrDownloads / totalAttempts) : 0;
       var wrap = document.createElement("div"); wrap.className = "ss-overview";
       wrap.innerHTML = '<p class="ss-ov-head">all apps &middot; ' + apps.length + ' tracked</p>';
 
       var tiles = document.createElement("div"); tiles.className = "ss-ov-tiles";
-      [["Total downloads", fmt(totalDownloads), havePrev ? deltaChip(totalDownloads, prevTotalDownloads) : ""],
-       ["Total page views", fmt(totalViews), ""],
-       ["Blended install rate", rate + "%", ""]]
+      [["Downloads since launch", fmt(totalDownloads), ""],
+       ["Page views since launch", fmt(totalViews), ""],
+       ["Install rate · last 12 months", rate + "%", ""]]
         .forEach(function (t) {
           tiles.innerHTML += '<div><div class="ss-k">' + t[0] + '</div><div class="ss-v">' + t[1] + t[2] + '</div></div>';
         });
       wrap.appendChild(tiles);
 
       var cmp = document.createElement("div"); cmp.className = "ss-compare";
-      var maxD = Math.max.apply(null, apps.map(function (a) { return a.downloads || 0; }).concat([1]));
-      apps.slice().sort(function (a, b) { return (b.downloads || 0) - (a.downloads || 0); }).forEach(function (a) {
+      var maxD = Math.max.apply(null, apps.map(msLife).concat([1]));
+      apps.slice().sort(function (a, b) { return msLife(b) - msLife(a); }).forEach(function (a) {
         var row = document.createElement("button"); row.type = "button"; row.className = "ss-cmp-row";
         row.setAttribute("data-id", a.id);   // sorted for display; render() looks apps up by id, not position
         row.innerHTML = '<span class="ss-cmp-name">' + iconHtml(a.id, "app-icon-sm") + '<span>' + a.app + '</span></span>'
-          + '<span class="ss-cmp-track"><span class="ss-cmp-bar" style="width:' + Math.max(2, Math.round(100 * (a.downloads || 0) / maxD)) + '%"></span></span>'
-          + '<span class="ss-cmp-val">' + fmt(a.downloads) + '</span>';
+          + '<span class="ss-cmp-track"><span class="ss-cmp-bar" style="width:' + Math.max(2, Math.round(100 * msLife(a) / maxD)) + '%"></span></span>'
+          + '<span class="ss-cmp-val">' + fmt(msLife(a)) + '</span>';
         cmp.appendChild(row);
       });
       wrap.appendChild(cmp);
@@ -643,9 +653,9 @@
       var rate = app.install_attempts ? Math.round(100 * app.downloads / app.install_attempts) : 0;
       var prevRate = prev && prev.install_attempts ? Math.round(100 * prev.downloads / prev.install_attempts) : null;
       var tiles = document.createElement("div"); tiles.className = "ss-tiles";
-      [["Downloads", fmt(app.downloads) + deltaChip(app.downloads, prev && prev.downloads), "successful installs"],
-       ["Page views", fmt(app.page_views) + deltaChip(app.page_views, prev && prev.page_views), "store-listing visits"],
-       ["Install success", rate + "%" + (prevRate != null ? deltaChip(rate, prevRate) : ""), fmt(app.downloads) + " of " + fmt(app.install_attempts) + " tries"],
+      [["Downloads", fmt(msLife(app)), "successful installs since launch"],
+       ["Page views", fmt(msLifeViews(app)), "store-listing visits since launch"],
+       ["Install success", rate + "%" + (prevRate != null ? deltaChip(rate, prevRate) : ""), "last 12 months: " + fmt(app.downloads) + " of " + fmt(app.install_attempts) + " tries"],
        ["First launches", fmt(app.first_launches) + deltaChip(app.first_launches, prev && prev.first_launches), "opened after install"]]
         .forEach(function (t) {
           tiles.innerHTML += '<div class="ss-tile"><div class="ss-k">' + t[0] + '</div><div class="ss-v">' + t[1] + '</div><div class="ss-sub">' + t[2] + '</div></div>';
@@ -761,7 +771,7 @@
           span = " · trend: daily, " + first + " to " + last;
         }
       }
-      up.textContent = "Funnel and headline figures: last 12 months, read from Partner Center " +
+      up.textContent = "Downloads and page views: since launch; funnel and install rate: last 12 months. Read from Partner Center " +
                        readAt.replace("T", " ").replace("Z", " UTC") + span +
                        (prev && prev.funnel_read_utc ? " · previous reading " + prev.funnel_read_utc.replace("T", " ").replace("Z", " UTC") : "");
       body.appendChild(up);
