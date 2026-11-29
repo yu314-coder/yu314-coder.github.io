@@ -186,23 +186,20 @@ jobs:
             if git push; then
               exit 0
             fi
-            echo "main moved; replaying the snapshots on top of it (attempt $attempt)"
+            echo "main moved; rebasing the snapshots onto it (attempt $attempt)"
             git fetch origin main
-            # --mixed, NOT --soft. --soft moves HEAD but keeps the index this
-            # runner built, so the next commit records a tree that predates
-            # whatever landed on main and silently deletes it. That happened
-            # once in this repo already — see the same guard in
-            # refresh-typhoon-forecast.yml. --mixed resets the index to main
-            # and leaves our files in the working tree, so the add below
-            # stages only ours.
-            git reset --mixed origin/main
-            git add assets/appstore-tracker/data assets/store-tracker/data \
-                  assets/pypi-tracker/data index.html projects.html pypi-stats.html
-            if git diff --staged --quiet; then
-              echo "main already has these snapshots"
+            # Rebase, never replay. Replaying this runner's files over main
+            # (reset --mixed + add) silently reverted a hand-pushed Microsoft
+            # Store refresh on 2026-11-29, because a run that waits hours for
+            # Apple holds a stale copy of every file it adds. A rebase keeps
+            # everyone's work; if the same file changed on main it conflicts,
+            # and we drop this push -- the next hourly run redoes it from a
+            # fresh checkout.
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "main changed the same files; leaving it to the next run"
               exit 0
             fi
-            git commit -m "chore: refresh App Store download snapshots"
           done
           echo "::warning title=Could not push::main kept moving; the next run refreshes it anyway"
 
@@ -253,22 +250,19 @@ jobs:
             if git push; then
               exit 0
             fi
-            echo "main moved; replaying the snapshots on top of it (attempt $attempt)"
+            echo "main moved; rebasing the snapshots onto it (attempt $attempt)"
             git fetch origin main
-            # --mixed, NOT --soft. --soft moves HEAD but keeps the index this
-            # runner built, so the next commit records a tree that predates
-            # whatever landed on main and silently deletes it. That happened
-            # once in this repo already — see the same guard in
-            # refresh-typhoon-forecast.yml. --mixed resets the index to main
-            # and leaves our files in the working tree, so the add below
-            # stages only ours.
-            git reset --mixed origin/main
-            git add assets/appstore-tracker/data assets/store-tracker/data \
-                  assets/pypi-tracker/data index.html projects.html pypi-stats.html
-            if git diff --staged --quiet; then
-              echo "main already has these snapshots"
+            # Rebase, never replay. Replaying this runner's files over main
+            # (reset --mixed + add) silently reverted a hand-pushed Microsoft
+            # Store refresh on 2026-11-29, because a run that waits hours for
+            # Apple holds a stale copy of every file it adds. A rebase keeps
+            # everyone's work; if the same file changed on main it conflicts,
+            # and we drop this push -- the next hourly run redoes it from a
+            # fresh checkout.
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "main changed the same files; leaving it to the next run"
               exit 0
             fi
-            git commit -m "chore: refresh App Store download snapshots"
           done
           echo "::warning title=Could not push::main kept moving; the next run refreshes it anyway"
