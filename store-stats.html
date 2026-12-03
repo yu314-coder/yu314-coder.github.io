@@ -33,6 +33,9 @@
   <!-- Fonts: self-hosted (assets/fonts, @font-face in style.css). The body and heading faces are on the first screen of every page, so they start downloading now rather than after style.css is parsed. -->
   <link rel="preload" href="assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- The numbers start downloading here, while the stylesheets and scripts are still arriving, instead of after the page script at the bottom runs. no-cache revalidates against the ETag, so a returning visitor gets fresh numbers for a 304 rather than re-downloading every snapshot. The page code reads the same promises through ssGet. -->
+  <script>if(window.fetch){window.ssGet=function(u){var c=ssGet.c;return c[u]||(c[u]=fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}))};ssGet.c={};['assets/store-tracker/data/','assets/appstore-tracker/data/'].forEach(function(b){ssGet(b+'index.json').then(function(a){(a||[]).forEach(function(x){ssGet(b+x.id+'.json')})})})}</script>
 
   <link rel="stylesheet" href="assets/css/style.min.css?v=0d61ade8">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
@@ -166,7 +169,7 @@
 
   <!-- Shared stats primitives, then the store-specific renderer. Not deferred:
        the renderer below runs at parse time and needs StatsUI present. -->
-  <script src="assets/js/stats-core.js?v=20260921-metric1"></script>
+  <script src="assets/js/stats-core.js?v=20261203-early"></script>
   <script>
   (function () {
     var DATA = "assets/store-tracker/data/", root = document.getElementById("ss-app");
@@ -473,7 +476,7 @@
     }
 
 
-    fetch(DATA + "index.json?cb=" + Date.now()).then(function (r) { return r.ok ? r.json() : []; })
+    S.getJSON(DATA + "index.json").then(function (a) { return a || []; })
       .then(function (apps) {
         if (!apps || !apps.length) {
           emptyState("<strong>No snapshots found.</strong><br>The apps are on the <a href=\"projects.html\">Projects</a> page.");
@@ -840,8 +843,7 @@
       return rows.slice(-days).reduce(function (t, r) { return t + rowDownloads(r); }, 0);
     }
 
-    fetch(APPLE_DATA + "index.json?cb=" + Date.now())
-      .then(function (r) { return r.ok ? r.json() : []; })
+    S.getJSON(APPLE_DATA + "index.json").then(function (a) { return a || []; })
       .then(function (apps) {
         if (!apps || !apps.length) return;      // no snapshots yet: section stays hidden
         return Promise.all(apps.map(function (a) { return fetchApp(APPLE_DATA, a.id); }))

@@ -40,6 +40,9 @@
   <!-- Fonts: self-hosted (assets/fonts, @font-face in style.css). The body and heading faces are on the first screen of every page, so they start downloading now rather than after style.css is parsed. -->
   <link rel="preload" href="assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- The numbers start downloading here, while the stylesheets and scripts are still arriving, instead of after the page script at the bottom runs. no-cache revalidates against the ETag, so a returning visitor gets fresh numbers for a 304 rather than re-downloading every snapshot. The page code reads the same promises through ssGet. -->
+  <script>if(window.fetch){window.ssGet=function(u){var c=ssGet.c;return c[u]||(c[u]=fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}))};ssGet.c={};['rmt-denoise','python-to-binary','narrate','ollama-installer','cairometal'].forEach(function(n){ssGet('assets/pypi-tracker/data/'+n+'.json')})}</script>
 
   <!-- Site stylesheet (single source of truth) -->
   <link rel="stylesheet" href="assets/css/stats.css?v=20261124-metric">
@@ -254,7 +257,7 @@
   <!-- Site motion (scroll-reveal, counters, live PyPI total) -->
   <!-- Shared stats primitives, then the PyPI-specific renderer. Not deferred:
        the renderer runs at parse time and needs StatsUI present. -->
-  <script src="assets/js/stats-core.js?v=20260921-metric1"></script>
+  <script src="assets/js/stats-core.js?v=20261203-early"></script>
   <script>
   (function () {
     var DATA = "assets/pypi-tracker/data/", root = document.getElementById("py-app");
@@ -452,8 +455,7 @@
       if (!m) return;
       var head = card.querySelector("h5, .card-title");
       if (!head) return;
-      fetch("assets/pypi-tracker/data/" + m[1] + ".json?cb=" + Date.now())
-        .then(function (r) { return r.ok ? r.json() : null; })
+      window.StatsUI.getJSON("assets/pypi-tracker/data/" + m[1] + ".json")
         .then(function (d) {
           if (!d || !d.version) return;
           var b = head.querySelector(".pkg-ver");

@@ -410,13 +410,23 @@
   // app simply vanished from the tabs and the totals — a page built on
   // "these are the real numbers" silently showing a smaller one is the worst
   // way to fail. Anything still missing after the retry gets reported.
+  // The page head starts these requests early (window.ssGet) and everything
+  // reads the same promise, so a snapshot is fetched once per page however
+  // many places ask for it.
+  function getJSON(url) {
+    if (window.ssGet) return window.ssGet(url);
+    return fetch(url, { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
   function fetchApp(base, id) {
+    function first() { return getJSON(base + id + ".json"); }
     function once() {
       return fetch(base + id + ".json?cb=" + Date.now() + "-" + Math.random().toString(36).slice(2))
         .then(function (r) { return r.ok ? r.json() : null; })
         .catch(function () { return null; });
     }
-    return once().then(function (d) { return d || once(); });
+    return first().then(function (d) { return d || once(); });
   }
 
   // Names that never arrived, said out loud above the numbers they'd have
@@ -435,6 +445,6 @@
     el: el, fmt: fmt, cssVar: cssVar,
     chart: chart, toSeries: toSeries, inferGranularity: inferGranularity,
     countryName: countryName, countryFlag: countryFlag, geoBlock: geoBlock,
-    fetchJSON: fetchApp, missingNote: missingNote
+    fetchJSON: fetchApp, getJSON: getJSON, missingNote: missingNote
   };
 })();
