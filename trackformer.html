@@ -386,28 +386,42 @@
         <circle class="tf-d11" cx="622.0" cy="34.3" r="2.4"><title>Trackformer — Typhoon Forecasting AI | Yu, Yao-Hsing 尤耀星</title></circle>
         <text class="tf-lab11" x="616.0" y="26.3" text-anchor="end">1.1 · 1,646 km</text>
         <text class="tf-lab12" x="616.0" y="97.4" text-anchor="end">1.2 · 1,032 km</text>
-        <path class="tf-l13" d="M142.0,218.9 L382.0,201.2 L622.0,150.2"/>
-        <circle class="tf-d13" cx="142.0" cy="218.9" r="3.4"><title>Trackformer 1.3 preview, +24 h: 93 km (2024–26 set)</title></circle>
-        <circle class="tf-d13" cx="382.0" cy="201.2" r="3.4"><title>Trackformer 1.3 preview, +72 h: 242 km (2024–26 set)</title></circle>
-        <circle class="tf-d13" cx="622.0" cy="150.2" r="3.4"><title>Trackformer 1.3 preview, +120 h: 671 km (2024–26 set)</title></circle>
-        <text class="tf-lab13" x="616.0" y="194.2" text-anchor="end">1.3 preview · 671 km</text>
+        <path class="tf-l13" d="M142.0,218.8 L382.0,192.5 L622.0,137.6"/>
+        <circle class="tf-d13" cx="142.0" cy="218.8" r="3.4"><title>Trackformer 1.3 preview, +24 h: 94 km (2024-on part, 123 forecasts)</title></circle>
+        <circle class="tf-d13" cx="382.0" cy="192.5" r="3.4"><title>Trackformer 1.3 preview, +72 h: 315 km (2024-on part, 123 forecasts)</title></circle>
+        <circle class="tf-d13" cx="622.0" cy="137.6" r="3.4"><title>Trackformer 1.3 preview, +120 h: 777 km (2024-on part, 123 forecasts)</title></circle>
+        <text class="tf-lab13" x="616.0" y="189.6" text-anchor="end">1.3 preview · 777 km</text>
         </svg>
-        <figcaption class="mc-cap"><span class="mc-key mc-key--12"></span>Trackformer&nbsp;1.2 &nbsp; <span class="mc-key mc-key--11"></span>Trackformer&nbsp;1.1 &mdash; mean track error at each lead, same <span data-tfb="cohort.daily_issues|int">1,473</span> forecasts. Values from the <a href="https://trackformer-weatherlab.rudin-euler-8253.chatgpt.site/api/benchmarks/released" target="_blank" rel="noopener noreferrer">benchmark JSON</a>. <br><span class="mc-key mc-key--13"></span>Trackformer&nbsp;1.3 <span class="tf-prev">preview</span> &mdash; three leads from a different, smaller set (see the note under the table), so it is not a like-for-like line.</figcaption>
+        <figcaption class="mc-cap"><span class="mc-key mc-key--12"></span>Trackformer&nbsp;1.2 &nbsp; <span class="mc-key mc-key--11"></span>Trackformer&nbsp;1.1 &mdash; mean track error at each lead, same <span data-tfb="cohort.daily_issues|int">1,473</span> forecasts. Values from the <a href="https://trackformer-weatherlab.rudin-euler-8253.chatgpt.site/api/benchmarks/released" target="_blank" rel="noopener noreferrer">benchmark JSON</a>. <br><span class="mc-key mc-key--13"></span>Trackformer&nbsp;1.3 <span class="tf-prev">preview</span> &mdash; three leads from the 2024-on part of this same benchmark (123 forecasts of 37 storms, second table below), where 1.2 scores 142 / 515 / 1,059&nbsp;km, so it is not like-for-like with the two full-cohort lines.</figcaption>
       </figure>
       <div class="table-responsive d-inline-block text-start">
         <table class="table table-sm small mb-0">
-          <thead><tr><th>Daily benchmark (<span data-tfb="cohort.storms|int">270</span> storms)</th><th class="text-end">1.1</th><th class="text-end">1.2</th><th class="text-end tf-c13">1.3 <span class="tf-prev">preview</span></th></tr></thead>
+          <thead><tr><th>Daily benchmark (<span data-tfb="cohort.storms|int">270</span> storms)</th><th class="text-end">1.1</th><th class="text-end">1.2</th></tr></thead>
           <tbody>
-            <tr><td>Mean track error, +6 to +120&nbsp;h</td><td class="text-end"><span data-tfb="mean_track_error_km|1.1|km1">798.4 km</span></td><td class="text-end"><strong><span data-tfb="mean_track_error_km|1.2|km1">471.2 km</span></strong></td><td class="text-end tf-c13">266 km*</td></tr>
-            <tr><td>Track error at +24 / +72 / +120&nbsp;h</td><td class="text-end"><span data-tfb="lead|1.1|3|int">273</span> / <span data-tfb="lead|1.1|11|int">887</span> / <span data-tfb="lead|1.1|19|int">1,646</span> km</td><td class="text-end"><strong><span data-tfb="lead|1.2|3|int">165</span> / <span data-tfb="lead|1.2|11|int">503</span> / <span data-tfb="lead|1.2|19|int">1,032</span> km</strong></td><td class="text-end tf-c13">93 / 242 / 671 km*</td></tr>
-            <tr><td>Six-hour heading error</td><td class="text-end"><span data-tfb="direction_error_deg|1.1|deg2">51.58&deg;</span></td><td class="text-end"><strong><span data-tfb="direction_error_deg|1.2|deg2">34.96&deg;</span></strong></td><td class="text-end tf-c13">24.2&deg;*</td></tr>
-            <tr><td>Fr&eacute;chet distance to the observed track</td><td class="text-end"><span data-tfb="frechet_distance_km|1.1|km1">1,658.1 km</span></td><td class="text-end"><strong><span data-tfb="frechet_distance_km|1.2|km1">1,045.8 km</span></strong></td><td class="text-end tf-c13">684 km*</td></tr>
-            <tr><td>Track shape similarity (1 = identical)</td><td class="text-end"><span data-tfb="shape_similarity|1.1|f3">0.754</span></td><td class="text-end"><strong><span data-tfb="shape_similarity|1.2|f3">0.884</span></strong></td><td class="text-end tf-c13">0.945*</td></tr>
-            <tr><td>Path similarity (1 = identical)</td><td class="text-end"><span data-tfb="path_similarity|1.1|f3">0.534</span></td><td class="text-end"><strong><span data-tfb="path_similarity|1.2|f3">0.656</span></strong></td><td class="text-end tf-c13">0.770*</td></tr>
+            <tr><td>Mean track error, +6 to +120&nbsp;h</td><td class="text-end"><span data-tfb="mean_track_error_km|1.1|km1">798.4 km</span></td><td class="text-end"><strong><span data-tfb="mean_track_error_km|1.2|km1">471.2 km</span></strong></td></tr>
+            <tr><td>Track error at +24 / +72 / +120&nbsp;h</td><td class="text-end"><span data-tfb="lead|1.1|3|int">273</span> / <span data-tfb="lead|1.1|11|int">887</span> / <span data-tfb="lead|1.1|19|int">1,646</span> km</td><td class="text-end"><strong><span data-tfb="lead|1.2|3|int">165</span> / <span data-tfb="lead|1.2|11|int">503</span> / <span data-tfb="lead|1.2|19|int">1,032</span> km</strong></td></tr>
+            <tr><td>Six-hour heading error</td><td class="text-end"><span data-tfb="direction_error_deg|1.1|deg2">51.58&deg;</span></td><td class="text-end"><strong><span data-tfb="direction_error_deg|1.2|deg2">34.96&deg;</span></strong></td></tr>
+            <tr><td>Fr&eacute;chet distance to the observed track</td><td class="text-end"><span data-tfb="frechet_distance_km|1.1|km1">1,658.1 km</span></td><td class="text-end"><strong><span data-tfb="frechet_distance_km|1.2|km1">1,045.8 km</span></strong></td></tr>
+            <tr><td>Track shape similarity (1 = identical)</td><td class="text-end"><span data-tfb="shape_similarity|1.1|f3">0.754</span></td><td class="text-end"><strong><span data-tfb="shape_similarity|1.2|f3">0.884</span></strong></td></tr>
+            <tr><td>Path similarity (1 = identical)</td><td class="text-end"><span data-tfb="path_similarity|1.1|f3">0.534</span></td><td class="text-end"><strong><span data-tfb="path_similarity|1.2|f3">0.656</span></strong></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="mc-cap mt-2 mb-0">* <strong>Trackformer&nbsp;1.3 is a preview</strong>: unreleased, and not part of the released benchmark. Its column and the dotted line are from its own scoring on a different set &mdash; 177 forecasts of 46 storms from 2024&ndash;26, outside the training years of both 1.2 and 1.3 &mdash; so read them beside 1.2's numbers on that same set, not beside the columns here: 432&nbsp;km mean, 148 / 466 / 955&nbsp;km, 35.2&deg;, 973&nbsp;km, 0.895 and 0.694. 1.3 is given only the official central pressure at the issue time; 1.2 is given the storm's position, motion and intensity.</p>
+      <h3 class="h6 mt-4 mb-2">The same benchmark, with Trackformer&nbsp;1.3 <span class="tf-prev">preview</span> and GFS</h3>
+      <p class="mc-cap mb-2">The 2024-on part of the benchmark: 123 forecasts of 37 storms where all four models have all 20 leads, scored with the benchmark's own formulas. These storms are outside every model's training years, so this is the table to rank the models by.</p>
+      <div class="table-responsive">
+        <table class="table table-sm mc-table mb-0">
+          <thead><tr><th>2024 on (37 storms)</th><th class="text-end">1.1</th><th class="text-end">1.2</th><th class="text-end tf-c13">1.3 <span class="tf-prev">preview</span></th><th class="text-end">GFS</th></tr></thead>
+          <tbody>
+            <tr><td>Mean track error, +6 to +120&nbsp;h</td><td class="text-end">911 km</td><td class="text-end">475 km</td><td class="text-end tf-c13">318 km</td><td class="text-end"><strong>272 km</strong></td></tr>
+            <tr><td>Track error at +24 / +72 / +120&nbsp;h</td><td class="text-end">316 / 1,017 / 1,842 km</td><td class="text-end">142 / 515 / 1,059 km</td><td class="text-end tf-c13">94 / 315 / 777 km</td><td class="text-end"><strong>78 / 245 / 751 km</strong></td></tr>
+            <tr><td>Six-hour heading error</td><td class="text-end">52.9&deg;</td><td class="text-end">33.8&deg;</td><td class="text-end tf-c13"><strong>24.7&deg;</strong></td><td class="text-end">28.6&deg;</td></tr>
+            <tr><td>Path similarity (1 = identical)</td><td class="text-end">0.547</td><td class="text-end">0.684</td><td class="text-end tf-c13">0.757</td><td class="text-end"><strong>0.784</strong></td></tr>
+            <tr><td>Central pressure MAE, all leads&dagger;</td><td class="text-end">&mdash;</td><td class="text-end">13.4 hPa</td><td class="text-end tf-c13">10.6 hPa</td><td class="text-end"><strong>8.6 hPa</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mc-cap mt-2 mb-0"><strong>Trackformer&nbsp;1.3 is a preview</strong>: unreleased (build 1.3.104), scored on 5&nbsp;Dec&nbsp;2026 with a scorer that reproduces the released 1.1 and 1.2 numbers above. It has inputs for 1,288 of the 1,473 forecasts. On the 1980&ndash;1999 part (1,165 forecasts of 228 storms) it scores 223&nbsp;km against 473&nbsp;km for 1.2 and 795&nbsp;km for 1.1, but those years are in 1.3's training data (1980&ndash;2019), so that is not a fair test and is left out of the table. 1.1 and 1.2 start from the given storm centre; 1.3 and GFS find the storm themselves. GFS is a comparison only, never an input, and its archive starts in 2021. &dagger;&nbsp;Pressure is on 117 forecasts of 35 storms with a best-track pressure at every lead; 1.1 makes no pressure forecast here.</p>
       <details class="mc-details mt-3">
         <summary>Track error at all 20 leads</summary>
         <div class="table-responsive d-inline-block text-start mt-2">
@@ -735,17 +749,17 @@ const fc = await (await fetch(base + "/api/history/v1/forecasts/" + storm.issues
         el("text", { "class": "tf-lab11", x: (X(19) - 6).toFixed(1), y: (Y(a[19]) - 8).toFixed(1), "text-anchor": "end" }, "1.1 · " + nf(a[19]) + " km");
         el("text", { "class": "tf-lab12", x: (X(19) - 6).toFixed(1), y: (Y(b[19]) - 10).toFixed(1), "text-anchor": "end" }, "1.2 · " + nf(b[19]) + " km");
         // Trackformer 1.3 preview: not in the released benchmark JSON. Three leads from
-        // its own 2024-26 scoring (177 forecasts, 46 storms), drawn as open dots so it
-        // cannot be read as the same cohort as the two lines above.
-        var p13 = [[3, 93], [11, 242], [19, 671]];
+        // the 2024-on part of this benchmark (123 forecasts, 37 storms, unseen by every
+        // model), drawn as open dots so it is not read as the full cohort above.
+        var p13 = [[3, 94], [11, 315], [19, 777]];
         el("path", { "class": "tf-l13", d: "M" + p13.map(function (q) { return X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1); }).join(" L") });
         p13.forEach(function (q) {
           var c = el("circle", { "class": "tf-d13", cx: X(q[0]).toFixed(1), cy: Y(q[1]).toFixed(1), r: 3.4 });
           var t = document.createElementNS(SVGNS, "title");
-          t.textContent = "Trackformer 1.3 preview, +" + (6 * (q[0] + 1)) + " h: " + nf(q[1]) + " km (2024–26 set)";
+          t.textContent = "Trackformer 1.3 preview, +" + (6 * (q[0] + 1)) + " h: " + nf(q[1]) + " km (2024-on part, 123 forecasts)";
           c.appendChild(t);
         });
-        el("text", { "class": "tf-lab13", x: (X(19) - 6).toFixed(1), y: (Y(671) + 44).toFixed(1), "text-anchor": "end" }, "1.3 preview · 671 km");
+        el("text", { "class": "tf-lab13", x: (X(19) - 6).toFixed(1), y: (Y(777) + 52).toFixed(1), "text-anchor": "end" }, "1.3 preview · 777 km");
       }
       function fillLeads(a, b) {
         var body = document.getElementById("tfLeadRows");
