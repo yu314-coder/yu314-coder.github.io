@@ -46,7 +46,7 @@
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
   <style>/* Trackformer 1.3 preview marks on the evaluation chart and table */
   .tf-l13{fill:none;stroke:#34d399;stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}.tf-d13{fill:var(--bg,#0b0e14);stroke:#34d399;stroke-width:2}.tf-lab13{fill:#34d399;font-size:12px;font-weight:600}
-  .mc-key--13{border-top:3px dotted #34d399}.tf-prev{display:inline-block;font-size:.68em;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#34d399;border:1px solid rgba(52,211,153,.5);border-radius:4px;padding:0 .35em;margin-left:.35em;vertical-align:middle}.tf-c13{color:#34d399}.tf-chart .tf-l13s{fill:none;stroke:#34d399;stroke-width:2.6}.tf-chart .tf-d13s{fill:#34d399}.tf-chart .tf-lab13s{fill:#34d399;font-size:12px;font-weight:600}.tf-chart .tf-lgfs{fill:none;stroke:#f59e0b;stroke-width:2}.tf-chart .tf-dgfs{fill:#f59e0b}.tf-chart .tf-labgfs{fill:#f59e0b;font-size:12px}.mc-key--13s{border-top:3px solid #34d399}.mc-key--gfs{border-top:3px solid #f59e0b}</style>
+  .mc-key--13{border-top:3px dotted #34d399}.tf-prev{display:inline-block;font-size:.68em;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#34d399;border:1px solid rgba(52,211,153,.5);border-radius:4px;padding:0 .35em;margin-left:.35em;vertical-align:middle}.tf-c13{color:#34d399}.tf-lg{fill:none;stroke:#f59e0b;stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}.tf-dg{fill:var(--bg,#0b0e14);stroke:#f59e0b;stroke-width:2}.tf-labg{fill:#f59e0b;font-size:12px;font-weight:600}.mc-key--g{border-top:3px dotted #f59e0b}.tf-chart .tf-l13s{fill:none;stroke:#34d399;stroke-width:2.6}.tf-chart .tf-d13s{fill:#34d399}.tf-chart .tf-lab13s{fill:#34d399;font-size:12px;font-weight:600}.tf-chart .tf-lgfs{fill:none;stroke:#f59e0b;stroke-width:2}.tf-chart .tf-dgfs{fill:#f59e0b}.tf-chart .tf-labgfs{fill:#f59e0b;font-size:12px}.mc-key--13s{border-top:3px solid #34d399}.mc-key--gfs{border-top:3px solid #f59e0b}</style>
 </head>
 <body class="theme-dark">
   <script>/* The device class before the first paint. main.js / script.js set the same value at DOMContentLoaded (same test, kept in step with DeviceDetect.detect), but by then the page had painted, and the phone layout it switches on -- a smaller hero headline, a taller hero -- moved the page under the reader. */(function(){var u=(navigator.userAgent||'').toLowerCase(),w=Math.min(innerWidth,screen.width||innerWidth),t=('ontouchstart' in window)||navigator.maxTouchPoints>0,k=(/iphone|ipod|android.*mobile|windows phone|blackberry|bb10/.test(u)||(t&&w<600))?'phone':(/ipad/.test(u)||(u.indexOf('macintosh')>-1&&t)||(/android/.test(u)&&!/mobile/.test(u))||(t&&w>=600&&w<1180))?'tablet':'desktop';document.body.setAttribute('data-device',k)})()</script>
@@ -391,8 +391,13 @@
         <circle class="tf-d13" cx="382.0" cy="192.5" r="3.4"><title>Trackformer 1.3 preview, +72 h: 315 km (2024-on part, 123 forecasts)</title></circle>
         <circle class="tf-d13" cx="622.0" cy="137.6" r="3.4"><title>Trackformer 1.3 preview, +120 h: 777 km (2024-on part, 123 forecasts)</title></circle>
         <text class="tf-lab13" x="616.0" y="189.6" text-anchor="end">1.3 preview · 777 km</text>
+        <path class="tf-lg" d="M142.0,220.7 L382.0,200.8 L622.0,140.7"/>
+        <circle class="tf-dg" cx="142.0" cy="220.7" r="3.4"><title>GFS, +24 h: 78 km (2024-on part, 123 forecasts)</title></circle>
+        <circle class="tf-dg" cx="382.0" cy="200.8" r="3.4"><title>GFS, +72 h: 245 km (2024-on part, 123 forecasts)</title></circle>
+        <circle class="tf-dg" cx="622.0" cy="140.7" r="3.4"><title>GFS, +120 h: 751 km (2024-on part, 123 forecasts)</title></circle>
+        <text class="tf-labg" x="616.0" y="206.6" text-anchor="end">GFS · 751 km</text>
         </svg>
-        <figcaption class="mc-cap"><span class="mc-key mc-key--12"></span>Trackformer&nbsp;1.2 &nbsp; <span class="mc-key mc-key--11"></span>Trackformer&nbsp;1.1 &mdash; mean track error at each lead, same <span data-tfb="cohort.daily_issues|int">1,473</span> forecasts. Values from the <a href="https://trackformer-weatherlab.rudin-euler-8253.chatgpt.site/api/benchmarks/released" target="_blank" rel="noopener noreferrer">benchmark JSON</a>. <br><span class="mc-key mc-key--13"></span>Trackformer&nbsp;1.3 <span class="tf-prev">preview</span> &mdash; three leads from the 2024-on part of this same benchmark (123 forecasts of 37 storms, second table below), where 1.2 scores 142 / 515 / 1,059&nbsp;km, so it is not like-for-like with the two full-cohort lines.</figcaption>
+        <figcaption class="mc-cap"><span class="mc-key mc-key--12"></span>Trackformer&nbsp;1.2 &nbsp; <span class="mc-key mc-key--11"></span>Trackformer&nbsp;1.1 &mdash; mean track error at each lead, same <span data-tfb="cohort.daily_issues|int">1,473</span> forecasts. Values from the <a href="https://trackformer-weatherlab.rudin-euler-8253.chatgpt.site/api/benchmarks/released" target="_blank" rel="noopener noreferrer">benchmark JSON</a>. <br><span class="mc-key mc-key--13"></span>Trackformer&nbsp;1.3 <span class="tf-prev">preview</span> &nbsp; <span class="mc-key mc-key--g"></span>GFS &mdash; three leads each from the 2024-on part of this same benchmark (123 forecasts of 37 storms, second chart below), where 1.2 scores 142 / 515 / 1,059&nbsp;km, so the dotted lines are not like-for-like with the two full-cohort lines.</figcaption>
       </figure>
       <div class="table-responsive d-inline-block text-start">
         <table class="table table-sm small mb-0">
@@ -801,6 +806,16 @@ const fc = await (await fetch(base + "/api/history/v1/forecasts/" + storm.issues
           c.appendChild(t);
         });
         el("text", { "class": "tf-lab13", x: (X(19) - 6).toFixed(1), y: (Y(777) + 52).toFixed(1), "text-anchor": "end" }, "1.3 preview · 777 km");
+        // GFS on the same 2024-on part, same three leads; a comparison line only.
+        var pg = [[3, 78], [11, 245], [19, 751]];
+        el("path", { "class": "tf-lg", d: "M" + pg.map(function (q) { return X(q[0]).toFixed(1) + "," + Y(q[1]).toFixed(1); }).join(" L") });
+        pg.forEach(function (q) {
+          var c = el("circle", { "class": "tf-dg", cx: X(q[0]).toFixed(1), cy: Y(q[1]).toFixed(1), r: 3.4 });
+          var t = document.createElementNS(SVGNS, "title");
+          t.textContent = "GFS, +" + (6 * (q[0] + 1)) + " h: " + nf(q[1]) + " km (2024-on part, 123 forecasts)";
+          c.appendChild(t);
+        });
+        el("text", { "class": "tf-labg", x: (X(19) - 6).toFixed(1), y: (Y(777) + 69).toFixed(1), "text-anchor": "end" }, "GFS · 751 km");
       }
       function fillLeads(a, b) {
         var body = document.getElementById("tfLeadRows");
