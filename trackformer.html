@@ -46,7 +46,7 @@
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
   <style>/* Trackformer 1.3 preview marks on the evaluation chart and table */
   .tf-l13{fill:none;stroke:#34d399;stroke-width:2;stroke-dasharray:2 5;stroke-linecap:round}.tf-d13{fill:var(--bg,#0b0e14);stroke:#34d399;stroke-width:2}.tf-lab13{fill:#34d399;font-size:12px;font-weight:600}
-  .mc-key--13{border-top:3px dotted #34d399}.tf-prev{display:inline-block;font-size:.68em;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#34d399;border:1px solid rgba(52,211,153,.5);border-radius:4px;padding:0 .35em;margin-left:.35em;vertical-align:middle}.tf-c13{color:#34d399}</style>
+  .mc-key--13{border-top:3px dotted #34d399}.tf-prev{display:inline-block;font-size:.68em;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#34d399;border:1px solid rgba(52,211,153,.5);border-radius:4px;padding:0 .35em;margin-left:.35em;vertical-align:middle}.tf-c13{color:#34d399}.tf-chart .tf-l13s{fill:none;stroke:#34d399;stroke-width:2.6}.tf-chart .tf-d13s{fill:#34d399}.tf-chart .tf-lab13s{fill:#34d399;font-size:12px;font-weight:600}.tf-chart .tf-lgfs{fill:none;stroke:#f59e0b;stroke-width:2}.tf-chart .tf-dgfs{fill:#f59e0b}.tf-chart .tf-labgfs{fill:#f59e0b;font-size:12px}.mc-key--13s{border-top:3px solid #34d399}.mc-key--gfs{border-top:3px solid #f59e0b}</style>
 </head>
 <body class="theme-dark">
   <script>/* The device class before the first paint. main.js / script.js set the same value at DOMContentLoaded (same test, kept in step with DeviceDetect.detect), but by then the page had painted, and the phone layout it switches on -- a smaller hero headline, a taller hero -- moved the page under the reader. */(function(){var u=(navigator.userAgent||'').toLowerCase(),w=Math.min(innerWidth,screen.width||innerWidth),t=('ontouchstart' in window)||navigator.maxTouchPoints>0,k=(/iphone|ipod|android.*mobile|windows phone|blackberry|bb10/.test(u)||(t&&w<600))?'phone':(/ipad/.test(u)||(u.indexOf('macintosh')>-1&&t)||(/android/.test(u)&&!/mobile/.test(u))||(t&&w>=600&&w<1180))?'tablet':'desktop';document.body.setAttribute('data-device',k)})()</script>
@@ -409,6 +409,47 @@
       </div>
       <h3 class="h6 mt-4 mb-2">The same benchmark, with Trackformer&nbsp;1.3 <span class="tf-prev">preview</span> and GFS</h3>
       <p class="mc-cap mb-2">The 2024-on part of the benchmark: 123 forecasts of 37 storms where all four models have all 20 leads, scored with the benchmark's own formulas. These storms are outside every model's training years, so this is the table to rank the models by.</p>
+      <figure class="mb-3">
+        <svg class="tf-chart" viewBox="0 0 640 270" role="img" aria-labelledby="tf-chart2-t tf-chart2-d">
+        <title id="tf-chart2-t">Track error at +24, +72 and +120 h on the 2024-on part of the benchmark: Trackformer 1.1, 1.2, 1.3 preview and GFS</title>
+        <desc id="tf-chart2-d">123 forecasts of 37 storms, the same for every model. At +120 h: GFS 751 km, Trackformer 1.3 preview 777 km, Trackformer 1.2 1,059 km, Trackformer 1.1 1,842 km.</desc>
+        <line class="tf-grid" x1="52" x2="540" y1="230.0" y2="230.0"/>
+        <text class="tf-axis" x="44" y="234.0" text-anchor="end">0</text>
+        <line class="tf-grid" x1="52" x2="540" y1="187.2" y2="187.2"/>
+        <text class="tf-axis" x="44" y="191.2" text-anchor="end">400</text>
+        <line class="tf-grid" x1="52" x2="540" y1="144.4" y2="144.4"/>
+        <text class="tf-axis" x="44" y="148.4" text-anchor="end">800</text>
+        <line class="tf-grid" x1="52" x2="540" y1="101.6" y2="101.6"/>
+        <text class="tf-axis" x="44" y="105.6" text-anchor="end">1,200</text>
+        <line class="tf-grid" x1="52" x2="540" y1="58.8" y2="58.8"/>
+        <text class="tf-axis" x="44" y="62.8" text-anchor="end">1,600</text>
+        <text class="tf-axis" x="90" y="248" text-anchor="middle">+24 h</text>
+        <text class="tf-axis" x="315" y="248" text-anchor="middle">+72 h</text>
+        <text class="tf-axis" x="540" y="248" text-anchor="middle">+120 h</text>
+        <text class="tf-axis" x="52" y="12" text-anchor="start">km</text>
+        <path class="tf-l11" d="M90.0,196.2 L315.0,121.2 L540.0,32.9"/>
+        <circle class="tf-d11" cx="90.0" cy="196.2" r="3"><title>Trackformer 1.1, +24 h: 316 km</title></circle>
+        <circle class="tf-d11" cx="315.0" cy="121.2" r="3"><title>Trackformer 1.1, +72 h: 1,017 km</title></circle>
+        <circle class="tf-d11" cx="540.0" cy="32.9" r="3"><title>Trackformer 1.1, +120 h: 1,842 km</title></circle>
+        <text class="tf-lab11" x="550" y="36.9">1.1 · 1,842</text>
+        <path class="tf-l12" d="M90.0,214.8 L315.0,174.9 L540.0,116.7"/>
+        <circle class="tf-d12" cx="90.0" cy="214.8" r="3"><title>Trackformer 1.2, +24 h: 142 km</title></circle>
+        <circle class="tf-d12" cx="315.0" cy="174.9" r="3"><title>Trackformer 1.2, +72 h: 515 km</title></circle>
+        <circle class="tf-d12" cx="540.0" cy="116.7" r="3"><title>Trackformer 1.2, +120 h: 1,059 km</title></circle>
+        <text class="tf-lab12" x="550" y="120.7">1.2 · 1,059</text>
+        <path class="tf-l13s" d="M90.0,219.9 L315.0,196.3 L540.0,146.9"/>
+        <circle class="tf-d13s" cx="90.0" cy="219.9" r="3"><title>Trackformer 1.3 preview, +24 h: 94 km</title></circle>
+        <circle class="tf-d13s" cx="315.0" cy="196.3" r="3"><title>Trackformer 1.3 preview, +72 h: 315 km</title></circle>
+        <circle class="tf-d13s" cx="540.0" cy="146.9" r="3"><title>Trackformer 1.3 preview, +120 h: 777 km</title></circle>
+        <text class="tf-lab13s" x="550" y="143.9">1.3 · 777</text>
+        <path class="tf-lgfs" d="M90.0,221.7 L315.0,203.8 L540.0,149.6"/>
+        <circle class="tf-dgfs" cx="90.0" cy="221.7" r="3"><title>GFS, +24 h: 78 km</title></circle>
+        <circle class="tf-dgfs" cx="315.0" cy="203.8" r="3"><title>GFS, +72 h: 245 km</title></circle>
+        <circle class="tf-dgfs" cx="540.0" cy="149.6" r="3"><title>GFS, +120 h: 751 km</title></circle>
+        <text class="tf-labgfs" x="550" y="162.6">GFS · 751</text>
+        </svg>
+        <figcaption class="mc-cap"><span class="mc-key mc-key--13s"></span>Trackformer&nbsp;1.3 <span class="tf-prev">preview</span> &nbsp; <span class="mc-key mc-key--12"></span>1.2 &nbsp; <span class="mc-key mc-key--11"></span>1.1 &nbsp; <span class="mc-key mc-key--gfs"></span>GFS &mdash; track error in km at the three leads scored for all four, on the same 123 forecasts.</figcaption>
+      </figure>
       <div class="table-responsive">
         <table class="table table-sm mc-table mb-0">
           <thead><tr><th>2024 on (37 storms)</th><th class="text-end">1.1</th><th class="text-end">1.2</th><th class="text-end tf-c13">1.3 <span class="tf-prev">preview</span></th><th class="text-end">GFS</th></tr></thead>
