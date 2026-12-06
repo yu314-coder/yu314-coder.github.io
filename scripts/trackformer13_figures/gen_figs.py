@@ -62,7 +62,7 @@ LEAD = list(range(6, 121, 6)); XT = [(h, f"+{h} h") for h in (24, 48, 72, 96, 12
 S3 = st(["1.3", "1.2", "GFS"]); R3, P3 = S3["route"], S3["pressure"]; R4 = st(["1.3", "1.2", "1.1", "GFS"])["route"]
 UR = U["route"]["1.3+1.2+GFS"]; UP = U["pressure"]["1.3+1.2+GFS"]; U4 = U["route"]["1.3+1.2+1.1+GFS"]
 T = next(t for t in MP["tables"] if t["truth"] == "gfs" and t["models"] == ["1.3", "GFS"]); g = lambda k, m: T["rmse"][m]["globe"][k][2]
-RM = RS["models"]
+RM = {m: RS["models"][m] for m in ("1.3", "GFS")}   # the release scores one 1.3 rain output, the expected rain (model repo, 6 Dec 2026)
 assert R3["forecasts"] == 582 and R3["storms"] == 83 and round(UR["1.3"]["mean"]) == 228 and round(UR["GFS"]["mean"]) == 240
 
 # ---------- bars
@@ -140,7 +140,7 @@ rc = [card("Rain amount error", "mm per 6 h, lower is better", linechart({m: RM[
       card("Mean rain of the box", "mm per 6 h · closer to observed is better", linechart({**{m: RM[m]["mean_by_day"] for m in RM}, "obs": RS["observed_mean_by_day"]}, D5, DT, "%.2f", R=104, alt="Mean rain of the box by forecast day"))]
 for th in ("1", "5", "10", "25"):
     rc.append(card(f"Placement of rain of {th} mm or more", "hit score 0–100, higher is better", linechart({m: [100 * v for v in RM[m]["csi_by_day"][th]] for m in RM}, D5, DT, "%.1f", alt=f"Hit score for rain of {th} mm or more by forecast day")))
-F["unseen_rain"] = '<div class="tfg">' + key(["1.3", "1.3 map", "GFS", "obs"]) + '<div class="tfg-grid tfg-grid--3">' + "".join(rc) + "</div></div>"
+F["unseen_rain"] = '<div class="tfg">' + key(["1.3", "GFS", "obs"]) + '<div class="tfg-grid tfg-grid--3">' + "".join(rc) + "</div></div>"
 
 # ---------- global maps
 keys = ["slp", "w10", "w850", "w700", "w500", "w300", "w200", "z850", "z700", "z500", "z200"]; mc = []
