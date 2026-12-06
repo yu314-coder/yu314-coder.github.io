@@ -20,13 +20,13 @@ def card(title, sub, inner, extra=""):
 def key(ms):
     return '<p class="tfg-key">' + "".join(f'<span><i class="k{CLS[m]}{" kd" if m in DASH else ""}"></i>{LONG[m]}</span>' for m in ms) + "</p>"
 
-def linechart(vals, xs, xt, fmt, label=True, W=320, H=200, R=None, alt=""):
+def linechart(vals, xs, xt, fmt, label=True, W=320, H=200, R=None, alt="", sm=True):
     """vals: {model: [..]}, xs numeric x, xt: [(x, label)], fmt: end-label format"""
     R = (92 if label else 10) if R is None else R
     L, T, B = 42, 10, 24; pw, ph = W - L - R, H - T - B
     top = nice(max(max(v) for v in vals.values()) * 1.02); x0, x1 = xs[0], xs[-1]
     Xp = lambda x: L + (x - x0) / (x1 - x0) * pw; Yp = lambda y: T + ph - y / top * ph
-    o = [f'<svg class="sm" viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(alt)}">']
+    o = [f'<svg{' class="sm"' if sm else ''} viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(alt)}">']
     for k in range(5):
         y = top * k / 4; o.append(f'<line class="g" x1="{L}" x2="{L+pw}" y1="{Yp(y):.1f}" y2="{Yp(y):.1f}"/><text class="ax" x="{L-5}" y="{Yp(y)+3.5:.1f}" text-anchor="end">{fnum(y)}</text>')
     for x, t in xt: o.append(f'<text class="ax" x="{Xp(x):.1f}" y="{H-6}" text-anchor="middle">{t}</text>')
@@ -34,7 +34,7 @@ def linechart(vals, xs, xt, fmt, label=True, W=320, H=200, R=None, alt=""):
     for m, v in sorted(vals.items(), key=lambda kv: -kv[1][-1]):
         c = CLS[m]; pts = " ".join(f"{Xp(x):.1f},{Yp(y):.1f}" for x, y in zip(xs, v))
         o.append(f'<polyline class="l l{c}{" ld" if m in DASH else ""}" points="{pts}"/>')
-        if len(xs) <= 6: o += [f'<circle class="f{c}" cx="{Xp(x):.1f}" cy="{Yp(y):.1f}" r="2.4"/>' for x, y in zip(xs, v)]
+        if len(xs) <= 6 or not sm: o += [f'<circle class="f{c}" cx="{Xp(x):.1f}" cy="{Yp(y):.1f}" r="2.4"/>' for x, y in zip(xs, v)]
         ends.append([Yp(v[-1]), m, v[-1]])
     if label:
         ends.sort(); 
@@ -85,7 +85,7 @@ F["unseen_bars"] = '<div class="tfg tfg-grid tfg-grid--5">' + "".join(cards) + "
 
 # ---------- typhoons, lead by lead + storm by storm
 n = f'{R3["forecasts"]} forecasts, {R3["storms"]} storms'
-c1 = card("Route error", f"km · {n}", linechart({m: R4[m]["err_by_lead"] for m in ("1.3", "1.2", "1.1", "GFS")}, LEAD, XT, "%.0f km", alt="Route error by forecast lead"))
+c1 = card("Route error", f"km · {n} · mean of all leads: 1.3 {UR['1.3']['mean']:.0f}, GFS {UR['GFS']['mean']:.0f}, 1.2 {UR['1.2']['mean']:.0f}, 1.1 {U4['1.1']['mean']:.0f} km", linechart({m: R4[m]["err_by_lead"] for m in ("1.3", "1.2", "1.1", "GFS")}, LEAD, [(h, f"+{h} h") for h in range(12, 121, 12)], "%.0f km", W=720, H=360, R=96, alt="Route error by forecast lead", sm=False), " tfg-span")
 c2 = card("Central pressure error", f'hPa · {P3["forecasts"]} forecasts', linechart({m: P3[m]["err_by_lead"] for m in ("1.3", "1.2", "GFS")}, LEAD, XT, "%.1f hPa", alt="Central pressure error by forecast lead"))
 c3 = card("Direction of motion", "heading error of each 6 h step, degrees", linechart({m: R4[m]["head_by_step"] for m in ("1.3", "1.2", "1.1", "GFS")}, LEAD, XT, "%.0f°", alt="Direction error of motion by forecast lead"))
 st_rows = []
