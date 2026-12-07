@@ -55,9 +55,11 @@ storm's earlier life when it formed in another basin.
 
 **AI overlay — Trackformer** ([typhoon-predict](https://github.com/yu314-coder/typhoon-predict))
 - **Trackformer 1.2 first, read live in the visitor's browser** from the Trackformer Weather Lab API
-  (`https://trackformer-weatherlab.rudin-euler-8253.chatgpt.site`: `/api/history/v1/storms/{id}`,
+  (`https://trackformer-weather-lab.euler-yu.workers.dev`: `/api/history/v1/storms/{id}`,
   `/api/history/v1/forecasts/{id}`, `/api/history/live`, `/api/benchmarks/released`). Nothing is mirrored into this
-  repo. Every forecast is checked against the released checkpoint's SHA. A live run is only used within 12 h of the
+  repo. The earlier host
+  (`https://trackformer-weatherlab.rudin-euler-8253.chatgpt.site`) is asked once, only when this one fails with a
+  network error, 429 or 5xx. Every forecast is checked against the released checkpoint's SHA. A live run is only used within 12 h of the
   JMA analysis on screen. The shaded band is 1.2's published mean track error per lead, not the spread of the run.
   1.2 publishes no wind radii, so none are drawn.
   - The forecast under the playhead is fetched as soon as the storm is idle, so the button draws at once. The rest

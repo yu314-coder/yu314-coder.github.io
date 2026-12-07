@@ -74,7 +74,7 @@ BDECK_BASINS = ("wp", "ep", "cp", "io")
 WP_LON = (100.0, 180.0)      # degrees east; CIMSS entries are kept a little either side
 MON = {m.upper(): i for i, m in enumerate(calendar.month_abbr) if m}
 
-LAB = "https://trackformer-weatherlab.rudin-euler-8253.chatgpt.site"
+LAB = "https://trackformer-weather-lab.euler-yu.workers.dev"
 SEASONS = os.path.join(ROOT, "assets", "data", "typhoons", "seasons")
 NOAA_ACTIVE = ("https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/"
                "v04r01/access/csv/ibtracs.ACTIVE.list.v04r01.csv")

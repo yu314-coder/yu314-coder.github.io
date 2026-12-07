@@ -3012,18 +3012,34 @@
      lead, never by array offset; members, kind and issue time are kept and shown;
      a missing wind is null, never zero. Every forecast is checked against the
      released checkpoint, so a different model can never be drawn under this name. */
-  var TF12_API = "https://trackformer-weatherlab.rudin-euler-8253.chatgpt.site";
+  var TF12_API = "https://trackformer-weather-lab.euler-yu.workers.dev";
+  // The earlier host. It serves the same paths and is asked once, only when the
+  // host above cannot answer (network error, 429, 5xx).
+  var TF12_API_FALLBACK = "https://trackformer-weatherlab.rudin-euler-8253.chatgpt.site";
   var TF12_CHECKPOINT = "f194a23d3f91ea76ad776dfad942fabd669eeae8b3fd665815463095367e9ee0";
   var TF12_LEADS = [6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96, 102, 108, 114, 120];
   var tf12Err = null;                       // the last time the service did not answer
   // fresh: a re-check for something that may have changed (a storm's growing issue
-  // list, a run whose wind had not been exported). It goes past the browser's HTTP
-  // cache, so a long max-age on the Lab can never hide the update it is looking for.
+  // list, the live list). It goes past the browser's HTTP cache, so a max-age on
+  // the Lab can never hide the update it is looking for. A saved forecast never
+  // changes, so /forecasts/{id} is always left to the HTTP cache: every request
+  // that reaches the Lab counts against its daily allowance.
   function tf12Get(path, fresh) {
-    return fetch(TF12_API + path, fresh ? { cache: "no-cache" } : undefined).then(function (r) {
-      if (r.status === 404) return null;
-      if (!r.ok) throw new Error("the Trackformer 1.2 data service answered " + r.status);
-      return r.json();
+    var opt = fresh && path.indexOf("/api/history/v1/forecasts/") !== 0 ? { cache: "no-cache" } : undefined;
+    function ask(host) {
+      return fetch(host + path, opt).then(function (r) {
+        if (r.status === 404) return null;        // a real "no data" answer
+        if (!r.ok) {
+          var e = new Error("the Trackformer 1.2 data service answered " + r.status);
+          e.retry = r.status === 429 || r.status >= 500;
+          throw e;
+        }
+        return r.json();
+      }, function (e) { e.retry = true; throw e; });
+    }
+    return ask(TF12_API).catch(function (e) {
+      if (!e || !e.retry) throw e;
+      return ask(TF12_API_FALLBACK);
     });
   }
   // A storm's saved issues, or null when the Lab has none for it. A failure is not
@@ -4223,7 +4239,8 @@
   function tf12Lane(q) {
     while (q.queue.length) {
       var next = q.queue.shift();
-      if (tf12Q !== q || currentSid !== q.sid) { q.queue = []; return; }
+      // the user has left this storm (another storm, or the live forecast): stop here
+      if (tf12Q !== q || currentSid !== q.sid || appMode !== "track") { q.queue = []; return; }
       if (tf12Runs[next.id] !== undefined || tf12RunsLoading[next.id]) continue;
       q.active++;
       tf12EnsureRun(next).then(function () { q.active--; if (tf12Q === q) tf12Lane(q); });
