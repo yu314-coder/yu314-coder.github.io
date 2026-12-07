@@ -18,3 +18,15 @@ __pycache__/
 # Design canvas: keep the artboard sources, not the 2.4 MB seeded payload
 # (the published canvas is the artifact; the payload re-seeds from these).
 .design/high-tech-redesign-directions.html
+
+# Development only: tests, training, figure generators and design sources.
+# Kept on the local disk; the site and its data-refresh workflows do not use them.
+tests/arcade*.js
+tests/bench-autopilot.js
+tests/train-policy.js
+.github/workflows/bench-autopilot.yml
+.github/workflows/train-arcade-policy.yml
+scripts/trackformer13_figures/
+tools/
+.design/
+HTML_REWRITE_SUMMARY.md
