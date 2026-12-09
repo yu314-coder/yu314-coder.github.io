@@ -94,6 +94,22 @@ def token(issuer_id, key_id, private_key):
 
 
 def api(path_or_url, bearer, method="GET", body=None):
+    """One API call. A read that Apple answers with a 5xx, or does not answer in
+    time, is asked again (after 5, 20 and 45 seconds): on 9 Dec 2026 every app's
+    report listing failed that way in one run and the page kept the day before."""
+    waits = [5, 20, 45] if method == "GET" else []
+    for i in range(len(waits) + 1):
+        try:
+            return _api_once(path_or_url, bearer, method, body)
+        except (RuntimeError, TimeoutError, urllib.error.URLError) as e:
+            server = not isinstance(e, RuntimeError) or str(e).startswith("HTTP 5")
+            if i == len(waits) or not server:
+                raise
+            print("    %s: asking again in %d s" % (str(e)[:60], waits[i]))
+            time.sleep(waits[i])
+
+
+def _api_once(path_or_url, bearer, method="GET", body=None):
     url = path_or_url if path_or_url.startswith("http") else BASE + path_or_url
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={
