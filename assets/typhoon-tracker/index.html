@@ -11,6 +11,17 @@
 <link rel="preconnect" href="https://cdn.plot.ly" crossorigin>
 <link rel="preload" href="../data/typhoons/index.json?v=d1ab11daa" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="../data/typhoons/seasons/2013.json?v=d1ab11daa" as="fetch" crossorigin="anonymous">
+<!-- Two more first requests that used to wait about two seconds for Plotly and app.js to run, started here
+     instead (2026-12-09). The coastline set follows app.js geoResolution() as it stands at the first draw:
+     110m with any touch input, a coarse pointer or a window under 900 px, otherwise 50m. The TrackFormer
+     issue list is for Haiyan 2013, the storm a cold load always opens (DEFAULT_STORM), and only when this
+     browser has no saved copy: with one, app.js answers from it and asks the data service nothing, so a
+     preload would be an extra request against the service's daily allowance. -->
+<link rel="preconnect" href="https://trackformer-weather-lab.euler-yu.workers.dev" crossorigin>
+<script>(function(){try{var d=document,add=function(h){var l=d.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=h;d.head.appendChild(l)},w=window.innerWidth;
+if(w)add('https://cdn.plot.ly/world_'+(navigator.maxTouchPoints>0||matchMedia('(pointer: coarse)').matches||w<900?110:50)+'m.json');
+var k=null;try{k=localStorage.getItem('tt-tf12:2013306N07162')}catch(e){}
+if(!k)add('https://trackformer-weather-lab.euler-yu.workers.dev/api/history/v1/storms/2013306N07162')}catch(e){}})();</script>
 <!-- defer both scripts (Plotly first in DOM order) so the controls/stats shell
      paints without waiting on the large Plotly bundle to download and parse. -->
 <script src="https://cdn.plot.ly/plotly-geo-2.35.2.min.js" charset="utf-8" defer></script>
