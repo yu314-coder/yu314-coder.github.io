@@ -57,6 +57,14 @@ on:
       - "Refresh data"
       - "Refresh typhoon AI forecast"
       - "Refresh PyPI stats"
+      # 9 Dec 2026: GitHub started no scheduled workflow at all on this repo from 06:51 to
+      # 18:13 UTC, so the day's report (out about 13:00-14:00 UTC) reached the page at 18:20.
+      # The only workflow that ran in that gap was the push-triggered CSS rebuild, so ride
+      # along with that one too, and with the other scheduled jobs.
+      - "Rebuild CSS"
+      - "Mirror live storm feeds"
+      - "Refresh typhoon archive"
+      - "Build Trackformer1.1 history hindcasts"
     types: [completed]
 
   workflow_dispatch:
