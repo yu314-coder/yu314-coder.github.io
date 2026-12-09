@@ -1136,6 +1136,7 @@
     // so drop any hindcast overlay state that was sitting on the old map.
     hindcastTraceCount = 0; hindcastDrawnKey = null; dyn.hind = null; hindHoverPending = null;
     off.key = null; dyn.offDirty = true;
+    chartFc.model = null; chartFc.off = null;
     if (els.hindcastBtn) {
       els.hindcastBtn.setAttribute("aria-pressed", "false"); els.hindcastBtn.classList.remove("is-on");
       if (hindcastOffLabel) els.hindcastBtn.textContent = hindcastOffLabel;
@@ -1723,6 +1724,7 @@
   }
   function setOff(list, mode) {
     dyn.off = list && list.length ? { list: list, mode: mode } : null;
+    chartSetOff(mode === "track" ? list : null);
     dyn.offDirty = true;
     dynBind();
     drawDyn();
@@ -1903,7 +1905,10 @@
       paper_bgcolor: "rgba(0,0,0,0)",
       plot_bgcolor: "rgba(0,0,0,0)",
       font: { color: "#98a2bd", size: 11 },
-      xaxis: { gridcolor: "rgba(255,255,255,0.06)", showline: false },
+      // Held to the storm's own span: a forecast drawn on top (chartFcTraces) runs up to five days past
+      // its issue, and letting the axis follow it would slide the whole chart at every new issue.
+      xaxis: { gridcolor: "rgba(255,255,255,0.06)", showline: false,
+               range: [times[0], times[times.length - 1]], autorange: false },
       yaxis: { title: "Wind (kt)", gridcolor: "rgba(255,255,255,0.06)", zeroline: false },
       yaxis2: { title: "Pressure (mb)", overlaying: "y", side: "right", showgrid: false },
       // invisible fixed [0,1] axis that the time cursor spans
@@ -1912,9 +1917,97 @@
       height: 220
     };
 
-    Plotly.react(els.chart, traces, layout, { displayModeBar: false, responsive: true });
+    chartBase = { traces: traces, layout: layout };
+    chartFcKey = null;
+    chartFcRender();
+  }
+
+  /* The forecasts on the map, on the chart too: the AI model's wind and central pressure and each
+     agency's, from the issue under the playhead, over the recorded curves. Wind is drawn as one-minute
+     knots like the recorded line (an agency's 10-minute or 2-minute wind is converted for the height
+     only; the hover gives the figure as published). The model's dots take the same category colour as
+     the chips on the map (tfPtCat), so the two always agree. Redrawn only when an issue changes, and
+     at most once a second, so playing a track does not replot the chart every frame. */
+  var chartBase = null, chartFc = { model: null, off: null }, chartFcKey = null, chartFcTimer = null, chartFcAt = 0;
+  function chartIso(ms) { return new Date(ms).toISOString().slice(0, 19); }
+  function chartFcTraces() {
+    var out = [], fc = chartFc.model, info = fc ? tfModelInfo(fc) : null;
+    var run = fc && (fc.tf12 || fc.tf11), t0 = run && Date.parse(run.issue_time_utc);
+    if (fc && info && isFinite(t0)) {
+      var pts = (fc.points || []).filter(function (p) { return p.lead_hours != null; });
+      var wp = pts.filter(function (p) { return p.vmax != null && isFinite(p.vmax); });
+      var pp = pts.filter(function (p) { return p.pres != null && isFinite(p.pres); });
+      var fromPres = wp.some(function (p) { return p.windFromPres; });
+      if (wp.length) out.push({
+        x: wp.map(function (p) { return chartIso(t0 + p.lead_hours * 3600000); }), y: wp.map(function (p) { return p.vmax; }),
+        type: "scatter", mode: "lines+markers", yaxis: "y", legendgroup: "ai",
+        name: info.name + (fromPres ? " (from pressure)" : ""),
+        line: { color: "#34d399", width: 2 },
+        marker: { color: wp.map(function (p) { return tfPtCat(p)[1]; }), size: 6, line: { color: "#34d399", width: 1 } },
+        hoverinfo: "text", text: wp.map(function (p) {
+          return "<b>" + info.name + " +" + p.lead_hours + " h</b><br>" + tfPtCat(p)[0] + "<br>" + Math.round(p.vmax) + " kt"
+            + (p.windFromPres ? " 1-min" + (p.w10 != null ? " · " + Math.round(p.w10) + " kt 10-min"
+              : "") + "<br>wind and category computed from the forecast pressure" : "");
+        })
+      });
+      if (pp.length) out.push({
+        x: pp.map(function (p) { return chartIso(t0 + p.lead_hours * 3600000); }), y: pp.map(function (p) { return p.pres; }),
+        type: "scatter", mode: "lines", yaxis: "y2", legendgroup: "ai", showlegend: !wp.length,
+        name: info.name + " pressure", line: { color: "#34d399", width: 2, dash: "dot" },
+        hoverinfo: "text", text: pp.map(function (p) {
+          return "<b>" + info.name + " +" + p.lead_hours + " h</b><br>" + Math.round(p.pres) + " mb forecast central pressure";
+        })
+      });
+    }
+    (chartFc.off || []).forEach(function (o) {
+      var i0 = offStampMs(o.issue), u = OFF_WIND[o.a.k];
+      var wp = o.pts.filter(function (x) { return u && x[3] != null; }), pp = o.pts.filter(function (x) { return x[4]; });
+      if (wp.length) out.push({
+        x: wp.map(function (x) { return chartIso(i0 + x[0] * 3600000); }),
+        y: wp.map(function (x) { return offMs10(o.a.k, x[3]) / KT_TO_MS / ONE_MIN_TO_TEN_MIN; }),
+        type: "scatter", mode: "lines+markers", yaxis: "y", legendgroup: o.a.k, name: o.a.name,
+        line: { color: o.a.color, width: 1.5, dash: "dash" }, marker: { color: o.a.color, size: 4 },
+        hoverinfo: "text", text: wp.map(function (x) {
+          return "<b>" + o.a.name + " +" + x[0] + " h</b> (issued " + offStampText(o.issue) + ")<br>" + x[3] + u[1]
+            + " as published<br>drawn as " + Math.round(offMs10(o.a.k, x[3]) / KT_TO_MS / ONE_MIN_TO_TEN_MIN) + " kt one-minute";
+        })
+      });
+      if (pp.length) out.push({
+        x: pp.map(function (x) { return chartIso(i0 + x[0] * 3600000); }), y: pp.map(function (x) { return x[4]; }),
+        type: "scatter", mode: "lines", yaxis: "y2", legendgroup: o.a.k, showlegend: !wp.length, name: o.a.name + " pressure",
+        line: { color: o.a.color, width: 1.5, dash: "dot" },
+        hoverinfo: "text", text: pp.map(function (x) {
+          return "<b>" + o.a.name + " +" + x[0] + " h</b> (issued " + offStampText(o.issue) + ")<br>" + x[4] + " hPa forecast central pressure";
+        })
+      });
+    });
+    return out;
+  }
+  function chartFcRender() {
+    clearTimeout(chartFcTimer); chartFcTimer = null;
+    if (!chartBase || !els.chart || !currentStorm || appMode !== "track" || viewMode !== "storm") return;
+    var m = chartFc.model, r = m && (m.tf12 || m.tf11);
+    var key = [standard, m ? m.trackSource : "", r ? (r.id || r.issue_time_utc) : "",
+               (chartFc.off || []).map(function (o) { return o.a.k + o.issue; }).join(",")].join("|");
+    if (key === chartFcKey) return;
+    chartFcKey = key; chartFcAt = Date.now();
+    var extra = chartFcTraces(), layout = chartBase.layout;
+    if (extra.length) {
+      // The longer legend gets its own strip above the plot (two rows on a phone) instead of lying over the curves.
+      var top = (els.chart.clientWidth || 800) < 600 ? 62 : 34;
+      layout = Object.assign({}, layout, {
+        margin: Object.assign({}, layout.margin, { t: top }), height: layout.height + top - layout.margin.t,
+        legend: Object.assign({}, layout.legend, { y: 1.02, yanchor: "bottom" }) });
+    }
+    Plotly.react(els.chart, chartBase.traces.concat(extra), layout, { displayModeBar: false, responsive: true });
     updateChartMarker();
   }
+  function chartFcSoon() {
+    if (chartFcTimer) return;
+    chartFcTimer = setTimeout(chartFcRender, Math.max(120, 1000 - (Date.now() - chartFcAt)));
+  }
+  function chartSetModel(fc) { chartFc.model = fc || null; chartFcSoon(); }
+  function chartSetOff(list) { chartFc.off = list && list.length ? list : null; chartFcSoon(); }
 
   // The time cursor is a 1 px line laid over the chart, not a Plotly trace. As a
   // trace (and before that a layout shape) every frame of play re-ran the chart's
@@ -3987,6 +4080,7 @@
     var info = tfModelInfo(fc);
     if (els.hindcastBtn && info) els.hindcastBtn.textContent = "🧪 Hide the AI model (" + info.name + ")";
     setModelChip("track", fc);
+    chartSetModel(fc);
   }
   function aiMarkHindcastAvailability() {
     var b = els.hindcastBtn;
@@ -4034,6 +4128,7 @@
     hindcastTraceCount = 0; hindcastDrawnKey = null;
     hindHoverPending = null; clearTimeout(hindHoverTimer);
     setHind(null);
+    chartSetModel(null);
     if (els.hindcastBtn) {
       els.hindcastBtn.setAttribute("aria-pressed", "false"); els.hindcastBtn.classList.remove("is-on");
       els.hindcastBtn.textContent = hindcastOffLabel || HINDCAST_LABEL;
