@@ -2741,9 +2741,9 @@
       var p = null;
       for (var i = 0; i < pts.length; i++) if (pts[i].lead_hours === L) { p = pts[i]; break; }
       var w = p && p.vmax != null && isFinite(p.vmax) ? p.vmax : null;
-      var c = w != null ? tfCat(w) : null;
+      var c = w != null ? tfPtCat(p) : null;
       if (w != null) any = true;
-      out.push({ lead: L, kt: w, name: c ? c[0] : null, color: c ? c[1] : null, short: c ? tfCatShort(c[0]) : "\u2014" });
+      out.push({ lead: L, kt: w, kt10: p && p.windFromPres ? p.w10 : null, fromPres: !!(p && p.windFromPres), name: c ? c[0] : null, color: c ? c[1] : null, short: c ? tfCatShort(c[0]) : "\u2014" });
     });
     return any ? out : null;
   }
@@ -2795,8 +2795,11 @@
         var b = document.createElement("b"); b.textContent = c.short;
         if (c.color) b.style.background = c.color; else b.className = "is-none";
         cell.appendChild(h); cell.appendChild(b);
-        cell.title = "+" + c.lead + " h: " + (c.kt != null ? Math.round(c.kt) + " kt \u2014 " + c.name
-          + (info.cls === "v12" ? " (derived from 1.3's forecast central pressure, 10-minute wind; not a separate wind forecast)" : "")
+        cell.title = "+" + c.lead + " h: " + (c.kt != null ? (c.fromPres
+            ? c.name + " \u2014 " + Math.round(c.kt) + " kt one-minute"
+              + (c.kt10 != null ? ", " + Math.round(c.kt10) + " kt 10-minute" : "")
+              + " (computed from 1.3's forecast central pressure, not forecast separately)"
+            : Math.round(c.kt) + " kt \u2014 " + c.name)
           : "no wind forecast at this lead");
         row.appendChild(cell);
       });
@@ -3003,7 +3006,7 @@
      what the Lab has published right now, with nothing mirrored into this site:
 
        /api/history/v2/storms/{id}      a storm's saved issues: id, time, members, kind
-       /api/history/v2/forecasts/{id}   one forecast: route, central pressure, wind derived from it
+       /api/history/v2/forecasts/{id}   one forecast: route, central pressure, and the wind and category computed from it
        /api/history/v2/live            the storms JMA lists now, with their latest run
        /api/benchmarks/v2/released      the 2024-2026 benchmark, per-lead track error
 
@@ -3099,6 +3102,17 @@
   // One forecast, converted to the run shape the overlay draws. tf12Runs[id] is the
   // run, or false once the Lab has answered and the forecast is unusable.
   var tf12Runs = {}, tf12RunsLoading = {}, tf12RunsAt = {};
+  // A wind inside each of the Lab's classes, only to look up that class's name and colour (atlanticCat).
+  var TF13_CAT_KT = { TD: 20, TS: 40, C1: 70, C2: 90, C3: 100, C4: 120, C5: 140 };
+  // Name and colour for a forecast point. A 1.3 point carries the Lab's category and is shown as that;
+  // on the CWA scale, which is defined on 10-minute wind, its 10-minute wind is classed instead.
+  function tfPtCat(p) {
+    if (p && p.cat && TF13_CAT_KT[p.cat] != null) {
+      if (standard !== "taiwan") return atlanticCat(TF13_CAT_KT[p.cat]);
+      if (p.w10 != null && isFinite(p.w10)) return taiwanCatMs10(p.w10 * KT_TO_MS);
+    }
+    return tfCat(p ? p.vmax : null);
+  }
   function tf12RunFrom(fc) {
     if (!fc || fc.model !== "TrackFormer 1.3" || fc.checkpoint_sha256 !== TF12_CHECKPOINT) return false;
     var by = {};
@@ -3106,20 +3120,24 @@
     var base = by[0], run = { id: fc.id, src: "trackformer12", kind: fc.kind, members: fc.members || 1,
       issue_time_utc: fc.issue_time_utc, source_note: fc.source_note || "",
       base_lat: base ? base.lat : null, base_lon: base ? base.lon : null,
-      lead_hours: TF12_LEADS, lats: [], lons: [], pres_hpa: [], vmax_kt: [], wind: null };
+      lead_hours: TF12_LEADS, lats: [], lons: [], pres_hpa: [], vmax_kt: [], w10_kt: [], cats: [], wind: null };
     var derived = !!(fc.wind_availability && fc.wind_availability.state === "derived_from_pressure");
     for (var k = 0; k < TF12_LEADS.length; k++) {
       var p = by[TF12_LEADS[k]];
       if (!p || !isFinite(p.lat) || !isFinite(p.lon)) return false;
       run.lats.push(p.lat); run.lons.push(p.lon);
       run.pres_hpa.push(isFinite(p.pressure_hpa) ? p.pressure_hpa : null);
-      // 1.3 forecasts central pressure, not wind: wind_kt is computed from that pressure by the Lab
-      // (wind_availability.state "derived_from_pressure"), and is only taken when the file says so.
-      var w = p.wind_kt, ok = derived && w != null && isFinite(w);
+      // 1.3 forecasts central pressure, not wind. The Lab computes the one-minute wind, its category and
+      // the 10-minute wind from that pressure (wind_availability.state "derived_from_pressure"); they are
+      // taken only when the file says so. vmax_kt is the one-minute wind, as everywhere else on this page;
+      // the category is the Lab's own and is never worked out again here.
+      var w = p.wind_1min_kt, ok = derived && w != null && isFinite(w) && TF13_CAT_KT[p.category] != null;
       run.vmax_kt.push(ok ? w : null);
+      run.cats.push(ok ? p.category : null);
+      run.w10_kt.push(ok && p.wind_kt != null && isFinite(p.wind_kt) ? p.wind_kt : null);
       if (ok) run.wind = "pp";
     }
-    if (!run.wind) run.vmax_kt = null;
+    if (!run.wind) { run.vmax_kt = null; run.w10_kt = null; run.cats = null; }
     if (run.base_lat == null) { run.base_lat = run.lats[0]; run.base_lon = run.lons[0]; }
     return run;
   }
@@ -3135,7 +3153,7 @@
   }
   function tf12FetchRun(id, fresh) {
     if (tf12RunsLoading[id]) return tf12RunsLoading[id];
-    tf12RunsLoading[id] = tf12Get("/api/history/v2/forecasts/" + encodeURIComponent(id) + "?w=1", fresh)
+    tf12RunsLoading[id] = tf12Get("/api/history/v2/forecasts/" + encodeURIComponent(id) + "?w=2", fresh)
       .then(function (fc) {
         var run = tf12RunFrom(fc);
         // keep a good copy rather than swap it for an unusable re-read
@@ -3164,7 +3182,7 @@
   // not this page's score of it, so a storm whose best track grows is rescored.
   var TF12_STORE = "tt-tf12:", TF12_STORE_KEEP = 24, tf12SaveTimer = {};
   var TF12_RUN_KEYS = ["id", "src", "kind", "members", "issue_time_utc", "source_note",
-                       "base_lat", "base_lon", "lats", "lons", "pres_hpa", "vmax_kt", "wind"];
+                       "base_lat", "base_lon", "lats", "lons", "pres_hpa", "vmax_kt", "w10_kt", "cats", "wind"];
   function tf12Store(fn) { try { return fn(window.localStorage); } catch (e) { return null; } }
   function tf12Hydrate(sid) {
     var b = tf12Store(function (ls) { return JSON.parse(ls.getItem(TF12_STORE + sid) || "null"); });
@@ -3174,7 +3192,7 @@
     Object.keys(b.runs || {}).forEach(function (id) {
       if (tf12Runs[id] !== undefined) return;
       var r = b.runs[id];
-      if (!r.vmax_kt) return;             // saved before the Lab added the wind: fetch it again
+      if (!r.vmax_kt || !r.cats) return;  // saved before the Lab added wind and category: fetch it again
       r.lead_hours = TF12_LEADS;
       tf12Runs[id] = r;
       tf12RunsAt[id] = (b.runsAt && b.runsAt[id]) || b.at || 0;
@@ -3343,6 +3361,7 @@
     for (var i = 0; i < run.lats.length; i++) {
       fc.points.push({ lead_hours: run.lead_hours[i], lat: run.lats[i], lon: run.lons[i],
         vmax: run.vmax_kt ? run.vmax_kt[i] : null, pres: run.pres_hpa[i], windFromPres: run.wind === "pp",
+        w10: run.w10_kt ? run.w10_kt[i] : null, cat: run.cats ? run.cats[i] : null,
         rmw: null, radiiKm: null,          // 1.3 has no wind-radius output
         p10_lat: run.lats[i], p10_lon: run.lons[i], p90_lat: run.lats[i], p90_lon: run.lons[i] });
     }
@@ -3351,8 +3370,8 @@
   }
   function tf12WindNote(run) {
     return !run.vmax_kt ? " No wind for this run, so the dots are grey and the hover gives pressure only."
-      : " The wind is derived from the forecast central pressure (a relation fitted to 1980–2019 best-track"
-        + " records, 10-minute wind); it is not a separate wind forecast.";
+      : " Wind and category are computed from the forecast central pressure (relations fitted to 1980–2019"
+        + " best-track records); they are not forecast separately.";
   }
   function tf12BandNote() {
     return tf12Bench ? " The shaded band is 1.3's published mean track error at each lead, over the "
@@ -3883,7 +3902,7 @@
     // No forecast wind is no category -- grey, not the depression blue tfCat
     // would paint it, which would claim an intensity the run never gave.
     (fc.points || []).forEach(function (p) {
-      cols.push(p.vmax == null || !isFinite(p.vmax) ? "rgba(170,178,196,0.9)" : tfCat(p.vmax)[1]);
+      cols.push(p.vmax == null || !isFinite(p.vmax) ? "rgba(170,178,196,0.9)" : tfPtCat(p)[1]);
     });
     return cols;
   }
@@ -3929,10 +3948,11 @@
       return "<b>Intensity not available</b><br>" + who + " +" + p.lead_hours + " h · " + fmtLatLon(p.lat, p.lon)
         + "<br>route only — the intensity head did not run for this storm";
     }
-    return "<b>" + tfCat(p.vmax)[0] + "</b><br>" + who + " +" + p.lead_hours + " h · " + fmtLatLon(p.lat, p.lon)
-      + "<br>" + Math.round(p.vmax) + " kt · " + (p.pres != null && isFinite(p.pres) ? Math.round(p.pres) + " mb" : "pressure n/a")
+    return "<b>" + tfPtCat(p)[0] + "</b><br>" + who + " +" + p.lead_hours + " h · " + fmtLatLon(p.lat, p.lon)
+      + "<br>" + Math.round(p.vmax) + " kt" + (p.windFromPres ? " 1-min" + (p.w10 != null ? " · " + Math.round(p.w10) + " kt 10-min" : "") : "")
+      + " · " + (p.pres != null && isFinite(p.pres) ? Math.round(p.pres) + " mb" : "pressure n/a")
       + (p.rmw ? " · RMW " + Math.round(p.rmw) + " km" : "")
-      + (p.windFromPres ? "<br>wind derived from the forecast pressure" : "")
+      + (p.windFromPres ? "<br>wind and category computed from the forecast pressure" : "")
       + (rads.length ? "<br>wind radii: " + rads.join(" · ") + " km" : "");
   }
   function aiSetHindcastStatus(msg, cls) {
@@ -5253,7 +5273,7 @@
     var pre12 = tfLive12For(d.tcId, d);
     var pre = pre12;
     var preName = "TrackFormer 1.3";
-    var vm = (pre && pre.vmax_kt) || null;
+    var vm = (pre && (pre.w10_kt || pre.vmax_kt)) || null;   // JMA's boxes are 10-minute wind
     var vp = (pre && pre.pres_hpa) || null;
     var tf11tag = ' <small class="tt-tf11-src">TF1.3</small>';
     var tf11wind = ' <small class="tt-tf11-src">TF1.3 · from pressure</small>';

@@ -62,8 +62,8 @@ storm's earlier life when it formed in another basin.
   or more from 1980, at 00 UTC and, where run, 06/12/18 UTC; the latest issue up to 21 h before the playhead is the
   one drawn. A live run is only used within 12 h of the JMA analysis on screen. The shaded band is 1.3's published
   mean track error per lead (2024-2026 benchmark), not the spread of the run. The 1.3 files carry route, central
-  pressure and a wind computed from that pressure (labelled as derived, not a separate wind forecast); forecast
-  files are requested with `?w=1`. No wind radii, so no rings are drawn.
+  pressure, and one-minute wind, 10-minute wind and category computed from that pressure (labelled that way; the
+  category is the file's own, never recomputed); forecast files are requested with `?w=2`. No wind radii, so no rings are drawn.
   - The forecast under the playhead is fetched as soon as the storm is idle, so the button draws at once. The rest
     of the storm's runs follow in playback order, six at a time.
   - Runs a browser has fetched are kept in its localStorage (24 storms), so a storm seen before makes no Lab request.
