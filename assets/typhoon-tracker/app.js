@@ -2724,8 +2724,8 @@
     return { name: "Trackformer 1.0", cls: "v10", detail: "historical model, in your browser" };
   }
   // Forecast intensity at the day marks, on whichever scale is selected: TD / TS /
-  // C1-C5, or CWA's 輕度 / 中度 / 強烈. From the model's own wind -- 1.3's auxiliary
-  // maximum wind, whose averaging period is not validated, so the chip titles say so.
+  // C1-C5, or CWA's 輕度 / 中度 / 強烈. For 1.3 the wind is the one the Lab computes from
+  // the forecast central pressure (10-minute), not a separate wind forecast, so the chip titles say so.
   var TF_CAT_LEADS = [24, 48, 72, 96, 120];
   function tfCatShort(name) {
     if (!name) return "";
@@ -2796,7 +2796,7 @@
         if (c.color) b.style.background = c.color; else b.className = "is-none";
         cell.appendChild(h); cell.appendChild(b);
         cell.title = "+" + c.lead + " h: " + (c.kt != null ? Math.round(c.kt) + " kt \u2014 " + c.name
-          + (info.cls === "v12" ? " (1.3's auxiliary maximum wind; averaging period not validated)" : "")
+          + (info.cls === "v12" ? " (derived from 1.3's forecast central pressure, 10-minute wind; not a separate wind forecast)" : "")
           : "no wind forecast at this lead");
         row.appendChild(cell);
       });
@@ -3003,7 +3003,7 @@
      what the Lab has published right now, with nothing mirrored into this site:
 
        /api/history/v2/storms/{id}      a storm's saved issues: id, time, members, kind
-       /api/history/v2/forecasts/{id}   one forecast: route and central pressure (no wind)
+       /api/history/v2/forecasts/{id}   one forecast: route, central pressure, wind derived from it
        /api/history/v2/live            the storms JMA lists now, with their latest run
        /api/benchmarks/v2/released      the 2024-2026 benchmark, per-lead track error
 
@@ -3107,17 +3107,17 @@
       issue_time_utc: fc.issue_time_utc, source_note: fc.source_note || "",
       base_lat: base ? base.lat : null, base_lon: base ? base.lon : null,
       lead_hours: TF12_LEADS, lats: [], lons: [], pres_hpa: [], vmax_kt: [], wind: null };
+    var derived = !!(fc.wind_availability && fc.wind_availability.state === "derived_from_pressure");
     for (var k = 0; k < TF12_LEADS.length; k++) {
       var p = by[TF12_LEADS[k]];
       if (!p || !isFinite(p.lat) || !isFinite(p.lon)) return false;
       run.lats.push(p.lat); run.lons.push(p.lon);
       run.pres_hpa.push(isFinite(p.pressure_hpa) ? p.pressure_hpa : null);
-      var w = p.wind_kt_auxiliary, ok = w != null && isFinite(w) && p.wind_kt_auxiliary_valid !== false;
+      // 1.3 forecasts central pressure, not wind: wind_kt is computed from that pressure by the Lab
+      // (wind_availability.state "derived_from_pressure"), and is only taken when the file says so.
+      var w = p.wind_kt, ok = derived && w != null && isFinite(w);
       run.vmax_kt.push(ok ? w : null);
-      if (ok && !run.wind) {
-        var est = p.wind_estimation && String(p.wind_estimation.method || "");
-        run.wind = est && est.indexOf("pressure-gradient") >= 0 ? "pg" : "aux";
-      }
+      if (ok) run.wind = "pp";
     }
     if (!run.wind) run.vmax_kt = null;
     if (run.base_lat == null) { run.base_lat = run.lats[0]; run.base_lon = run.lons[0]; }
@@ -3128,14 +3128,14 @@
     if (!id) return Promise.resolve(null);
     if (tf12Runs[id] !== undefined) {
       var r0 = tf12Runs[id];
-      // 1.3's history files carry no wind and never gain one, so a saved run is final: nothing is re-asked.
+      // A saved run is final: nothing is re-asked.
       return Promise.resolve(r0 || null);
     }
     return tf12FetchRun(id);
   }
   function tf12FetchRun(id, fresh) {
     if (tf12RunsLoading[id]) return tf12RunsLoading[id];
-    tf12RunsLoading[id] = tf12Get("/api/history/v2/forecasts/" + encodeURIComponent(id), fresh)
+    tf12RunsLoading[id] = tf12Get("/api/history/v2/forecasts/" + encodeURIComponent(id) + "?w=1", fresh)
       .then(function (fc) {
         var run = tf12RunFrom(fc);
         // keep a good copy rather than swap it for an unusable re-read
@@ -3174,6 +3174,7 @@
     Object.keys(b.runs || {}).forEach(function (id) {
       if (tf12Runs[id] !== undefined) return;
       var r = b.runs[id];
+      if (!r.vmax_kt) return;             // saved before the Lab added the wind: fetch it again
       r.lead_hours = TF12_LEADS;
       tf12Runs[id] = r;
       tf12RunsAt[id] = (b.runsAt && b.runsAt[id]) || b.at || 0;
@@ -3341,7 +3342,7 @@
                points: [], trackSource: "trackformer12", tf12: run };
     for (var i = 0; i < run.lats.length; i++) {
       fc.points.push({ lead_hours: run.lead_hours[i], lat: run.lats[i], lon: run.lons[i],
-        vmax: run.vmax_kt ? run.vmax_kt[i] : null, pres: run.pres_hpa[i],
+        vmax: run.vmax_kt ? run.vmax_kt[i] : null, pres: run.pres_hpa[i], windFromPres: run.wind === "pp",
         rmw: null, radiiKm: null,          // 1.3 has no wind-radius output
         p10_lat: run.lats[i], p10_lon: run.lons[i], p90_lat: run.lats[i], p90_lon: run.lons[i] });
     }
@@ -3349,9 +3350,9 @@
     return fc;
   }
   function tf12WindNote(run) {
-    return !run.vmax_kt ? " 1.3's history files carry no wind, so the dots are grey and the hover gives pressure only."
-      : run.wind === "pg" ? " Wind is diagnosed from the forecast pressure field — experimental."
-      : " Wind is the model's auxiliary max-wind output — experimental, not an agency 1- or 10-minute wind.";
+    return !run.vmax_kt ? " No wind for this run, so the dots are grey and the hover gives pressure only."
+      : " The wind is derived from the forecast central pressure (a relation fitted to 1980–2019 best-track"
+        + " records, 10-minute wind); it is not a separate wind forecast.";
   }
   function tf12BandNote() {
     return tf12Bench ? " The shaded band is 1.3's published mean track error at each lead, over the "
@@ -3918,8 +3919,8 @@
     // -- three numbers invented from an absent field. Say the position, say the
     // intensity is missing, and leave it at that.
     var known = p.vmax != null && isFinite(p.vmax);
-    // TrackFormer 1.3 always forecasts central pressure, but its auxiliary wind is
-    // missing on some runs. Pressure alone is still a real forecast; say which half is there.
+    // TrackFormer 1.3 always forecasts central pressure; a file from before the Lab added the
+    // pressure-derived wind has none. Pressure alone is still a real forecast; say which half is there.
     if (!known && p.pres != null && isFinite(p.pres)) {
       return "<b>" + Math.round(p.pres) + " mb</b><br>" + who + " +" + p.lead_hours + " h · " + fmtLatLon(p.lat, p.lon)
         + "<br>no wind for this run — pressure and track only";
@@ -3931,6 +3932,7 @@
     return "<b>" + tfCat(p.vmax)[0] + "</b><br>" + who + " +" + p.lead_hours + " h · " + fmtLatLon(p.lat, p.lon)
       + "<br>" + Math.round(p.vmax) + " kt · " + (p.pres != null && isFinite(p.pres) ? Math.round(p.pres) + " mb" : "pressure n/a")
       + (p.rmw ? " · RMW " + Math.round(p.rmw) + " km" : "")
+      + (p.windFromPres ? "<br>wind derived from the forecast pressure" : "")
       + (rads.length ? "<br>wind radii: " + rads.join(" · ") + " km" : "");
   }
   function aiSetHindcastStatus(msg, cls) {
@@ -5254,6 +5256,7 @@
     var vm = (pre && pre.vmax_kt) || null;
     var vp = (pre && pre.pres_hpa) || null;
     var tf11tag = ' <small class="tt-tf11-src">TF1.3</small>';
+    var tf11wind = ' <small class="tt-tf11-src">TF1.3 · from pressure</small>';
     var catFull = CAT_NAME[a.catEn] || a.catEn || "Tropical cyclone";
     var badge = catFull + (a.intensity ? " · " + a.intensity : "") + (a.scale ? " · " + a.scale : "");
     var move = (a.course || "") + (a.speedKt != null ? " " + a.speedKt + " kt" : "");
@@ -5283,9 +5286,9 @@
         predItem("Pressure", a.pressure != null ? a.pressure + " hPa"
                  : (vp ? Math.round(vp[0]) + " hPa" + tf11tag : "—")) +
         predItem("Max wind", a.windKt != null ? a.windKt + " kt"
-                 : (vm ? Math.round(vm[0]) + " kt" + tf11tag : "—")) +
+                 : (vm ? Math.round(vm[0]) + " kt" + tf11wind : "—")) +
         predItem("Gusts", a.gustKt != null ? a.gustKt + " kt"
-                 : (vm ? "~" + Math.round(vm[0] * 1.4) + " kt" + tf11tag : "—")) +
+                 : (vm ? "~" + Math.round(vm[0] * 1.4) + " kt" + tf11wind : "—")) +
         predItem("Moving", move || "—") +
       "</div>" +
       '<div class="tt-fc-pos">' + fmtLatLon(a.lat, a.lon) + (a.location ? " · " + translateLocation(a.location) : "") + "</div>" +
