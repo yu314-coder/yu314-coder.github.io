@@ -46,7 +46,7 @@ hourly positions instead of IBTrACS's 3-hourly ones, so Gaemi 2024's loop off Hu
 **Official forecasts (CWA, JMA, JTWC, KMA, CMA, HKO)** — as Taiwan's NCDR draws them on its
 [WATCH map](https://watch.ncdr.nat.gov.tw/watch_tracks_pro), copied here because NCDR sends no CORS header
 (`scripts/ncdr_official.py`). Live mode shows every agency's current forecast beside JMA's; the history view replays
-each agency's latest forecast under the playhead, beside Trackformer 1.2, for storms since 2016 (CWA only in 2016).
+each agency's latest forecast under the playhead, beside TrackFormer 1.3, for storms since 2016 (CWA only in 2016).
 Each agency can be switched on and off.
 
 **Forecast (live JMA)** — JMA's 5-day forecasts fetched in the browser, the past leg enriched with Digital Typhoon
@@ -54,14 +54,15 @@ Each agency can be switched on and off.
 storm's earlier life when it formed in another basin.
 
 **AI overlay — Trackformer** ([typhoon-predict](https://github.com/yu314-coder/typhoon-predict))
-- **Trackformer 1.2 first, read live in the visitor's browser** from the Trackformer Weather Lab API
-  (`https://trackformer-weather-lab.euler-yu.workers.dev`: `/api/history/v1/storms/{id}`,
-  `/api/history/v1/forecasts/{id}`, `/api/history/live`, `/api/benchmarks/released`). Nothing is mirrored into this
-  repo. The earlier host
-  (`https://trackformer-weatherlab.rudin-euler-8253.chatgpt.site`) is asked once, only when this one fails with a
-  network error, 429 or 5xx. Every forecast is checked against the released checkpoint's SHA. A live run is only used within 12 h of the
-  JMA analysis on screen. The shaded band is 1.2's published mean track error per lead, not the spread of the run.
-  1.2 publishes no wind radii, so none are drawn.
+- **TrackFormer 1.3 first, read live in the visitor's browser** from the Trackformer Weather Lab API
+  (`https://trackformer-weather-lab.euler-yu.workers.dev`: `/api/history/v2/storms/{id}`,
+  `/api/history/v2/forecasts/{id}`, `/api/history/v2/live`, `/api/benchmarks/v2/released`). Nothing is mirrored into
+  this repo, and there is no second host: the earlier chatgpt.site host has no 1.3 files. Every forecast is checked
+  against the released 1.3 checkpoint's SHA. 1.3's history covers western-Pacific storms of tropical-storm strength
+  or more from 1980, at 00 UTC and, where run, 06/12/18 UTC; the latest issue up to 21 h before the playhead is the
+  one drawn. A live run is only used within 12 h of the JMA analysis on screen. The shaded band is 1.3's published
+  mean track error per lead (2024-2026 benchmark), not the spread of the run. The 1.3 files carry route and central
+  pressure only: no wind and no wind radii, so the dots are grey and no rings are drawn.
   - The forecast under the playhead is fetched as soon as the storm is idle, so the button draws at once. The rest
     of the storm's runs follow in playback order, six at a time.
   - Runs a browser has fetched are kept in its localStorage (24 storms), so a storm seen before makes no Lab request.
