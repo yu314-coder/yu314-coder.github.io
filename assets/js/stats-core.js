@@ -110,7 +110,10 @@
     return p.length >= 3 ? (MONTHS[+p[1] - 1] || p[1]) + " " + (+p[2]) : iso;
   }
 
-  function chart(series, perLabel, wrap, marks) {
+  // opt.bottom / opt.bottomTip: what the lower panel shows when it is not a running total
+  // (each point's c is then supplied by the caller), and the prefix for it in the hover box.
+  function chart(series, perLabel, wrap, marks, opt) {
+    opt = opt || {};
     wrap = wrap || document.querySelector(".ss-chartwrap");
     var W = Math.max(320, (wrap ? wrap.clientWidth : 800) - 32);
     var n = series.length;
@@ -159,7 +162,7 @@
         fill: colour, "font-weight": 700 }, label));
     }
     panel(perLabel, topY, topH, dTicks, topMax, cPer);
-    panel("cumulative total", botY, botH, cTicks, botMax, cCum);
+    panel(opt.bottom || "cumulative total", botY, botH, cTicks, botMax, cCum);
 
     // Peak marker, drawn before the bars so the bar sits on top of the halo.
     var peak = 0;
@@ -270,7 +273,7 @@
       dotC.setAttribute("cx", xi); dotC.setAttribute("cy", yC(s.c));
       tDate.textContent = s.date;
       tMain.textContent = fmt(s.d);
-      tCum.textContent = "\u03a3 " + fmt(s.c);
+      tCum.textContent = (opt.bottomTip || "\u03a3") + " " + fmt(s.c);
       var wDate = tDate.getComputedTextLength ? tDate.getComputedTextLength() : 70;
       var wMain = tMain.getComputedTextLength ? tMain.getComputedTextLength() : 28;
       var wCum  = tCum.getComputedTextLength ? tCum.getComputedTextLength() : 44;

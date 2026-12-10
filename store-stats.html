@@ -35,7 +35,8 @@
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <!-- The numbers start downloading here, while the stylesheets and scripts are still arriving, instead of after the page script at the bottom runs. no-cache revalidates against the ETag, so a returning visitor gets fresh numbers for a 304 rather than re-downloading every snapshot. The page code reads the same promises through ssGet. -->
-  <script>if(window.fetch){window.ssGet=function(u){var c=ssGet.c;return c[u]||(c[u]=fetch(u,{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}))};ssGet.c={};['assets/store-tracker/data/','assets/appstore-tracker/data/'].forEach(function(b){ssGet(b+'index.json').then(function(a){(a||[]).forEach(function(x){ssGet(b+x.id+'.json')})})})}</script>
+  <!-- GitHub's servers sometimes sit on one request for 5-12 s (measured 2026-12-10, cached files included), and a page that waits for every file waits for the slowest. A request with no answer after 2.5 s, or one that fails, is asked a second time and the first answer wins. -->
+  <script>if(window.fetch){window.ssGet=function(u){var c=ssGet.c;return c[u]||(c[u]=new Promise(function(res){var n=0,done=0,h=0,t;function again(){if(!h){h=1;clearTimeout(t);go(u+'?h=1',{cache:'no-store'})}}function go(x,o){n++;fetch(x,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){n--;if(done)return;if(d==null&&!h)return again();if(d!=null||!n){done=1;clearTimeout(t);res(d)}})}go(u,{cache:'no-cache'});t=setTimeout(again,2500)}))};ssGet.c={};['assets/store-tracker/data/','assets/appstore-tracker/data/'].forEach(function(b){ssGet(b+'index.json').then(function(a){(a||[]).forEach(function(x){ssGet(b+x.id+'.json')})})})}</script>
 
   <link rel="stylesheet" href="assets/css/style.min.css?v=0d61ade8">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
@@ -169,7 +170,7 @@
 
   <!-- Shared stats primitives, then the store-specific renderer. Not deferred:
        the renderer below runs at parse time and needs StatsUI present. -->
-  <script src="assets/js/stats-core.js?v=20261203-early"></script>
+  <script src="assets/js/stats-core.js?v=20261210-panel"></script>
   <script>
   (function () {
     var DATA = "assets/store-tracker/data/", root = document.getElementById("ss-app");

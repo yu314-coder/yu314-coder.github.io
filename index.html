@@ -475,6 +475,28 @@
        fallback baked into the markup. If any fetch fails the fallback stands
        and nothing looks broken. -->
   <script>
+  // GitHub's servers sometimes sit on one request for 5-12 s (measured 2026-12-10). A request with
+  // no answer after 2.5 s is asked a second time, and the first answer wins.
+  window.__hedge = function (u) {
+    return new Promise(function (res) {
+      var n = 0, done = 0, h = 0, t;
+      function again() { if (!h) { h = 1; clearTimeout(t); go(u + "?h=1", { cache: "no-store" }); } }
+      function go(x, o) {
+        n++;
+        fetch(x, o).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+          .then(function (d) {
+            n--;
+            if (done) return;
+            if (d == null && !h) return again();      // failed outright: ask once more now
+            if (d != null || !n) { done = 1; clearTimeout(t); res(d); }
+          });
+      }
+      go(u, { cache: "no-cache" });
+      t = setTimeout(again, 2500);
+    });
+  };
+  </script>
+  <script>
   (function () {
     var slots = document.querySelectorAll("[data-stat]");
     if (!slots.length || !window.fetch) return;
@@ -483,9 +505,7 @@
     // revalidated with the server rather than cache-busted: an unchanged file costs a 304, not a download.
     function grab(url) {
       var c = window.__snap || (window.__snap = {});
-      return c[url] || (c[url] = fetch(url, { cache: "no-cache" })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; }));
+      return c[url] || (c[url] = window.__hedge(url));
     }
     // ui.js animates .count elements on intersection, reading data-count at
     // that moment — and these sit near the top of the page, so it usually
@@ -590,9 +610,7 @@
     }
     function get(url) {      // shared with the totals script above: one request per file
       var c = window.__snap || (window.__snap = {});
-      return c[url] || (c[url] = fetch(url, { cache: "no-cache" })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; }));
+      return c[url] || (c[url] = window.__hedge(url));
     }
 
     cards.forEach(function (slot) {

@@ -2508,9 +2508,24 @@
     // One request per snapshot, however many places on the page read it.
     var snaps = {};
     function snap(url) {
-      return snaps[url] || (snaps[url] = fetch(url, { cache: "no-cache" })
-        .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; }));
+      // GitHub's servers sometimes sit on one request for 5-12 s (measured 2026-12-10): a request
+      // with no answer after 2.5 s is asked a second time, and the first answer wins.
+      return snaps[url] || (snaps[url] = new Promise(function (res) {
+        var n = 0, done = 0, h = 0, t;
+        function again() { if (!h) { h = 1; clearTimeout(t); go(url + "?h=1", { cache: "no-store" }); } }
+        function go(x, o) {
+          n++;
+          fetch(x, o).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+            .then(function (d) {
+              n--;
+              if (done) return;
+              if (d == null && !h) return again();      // failed outright: ask once more now
+              if (d != null || !n) { done = 1; clearTimeout(t); res(d); }
+            });
+        }
+        go(url, { cache: "no-cache" });
+        t = setTimeout(again, 2500);
+      }));
     }
     // Every other number below is marked in the markup: data-KIND="key" on an element holding
     // nothing but the number, the last known value, which stands if the fetch fails.
