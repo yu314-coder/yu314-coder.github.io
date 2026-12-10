@@ -18,6 +18,7 @@ on:
       - "assets/vendor/bootstrap-5.3.3/**"
       - "scripts/purgecss.bootstrap.cjs"
       - "scripts/build_css.sh"
+      - "scripts/build_tracker.sh"
   workflow_dispatch:
 
 permissions:
@@ -41,9 +42,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          F="assets/vendor/bootstrap-5.3.3/bootstrap.site.min.css assets/css/style.min.css *.html"
+          F="assets/vendor/bootstrap-5.3.3/bootstrap.site.min.css assets/css/style.min.css *.html assets/typhoon-tracker/app.min.js assets/typhoon-tracker/index.html"
           for attempt in 1 2 3; do
             bash scripts/build_css.sh
+            bash scripts/build_tracker.sh
             git add $F
             if git diff --cached --quiet; then
               echo "CSS is current."

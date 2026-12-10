@@ -740,7 +740,11 @@ def bump_tracker_tokens():
     if not all(os.path.exists(x) for x in (app, css, page)):
         return False
 
-    hit = retoken(page, r'(app\.js\?v=)[\w.-]+', digest(app))
+    # The page loads app.min.js, built from app.js by scripts/build_tracker.sh.
+    built = os.path.join(TRACKER, "app.min.js")
+    if os.path.exists(built):
+        app = built
+    hit = retoken(page, r'(app(?:\.min)?\.js\?v=)[\w.-]+', digest(app))
     hit |= retoken(page, r'(styles\.css\?v=)[\w.-]+', digest(css))
     # the iframe token last, so it covers the tracker page as just rewritten
     hit |= retoken(shell, r'(assets/typhoon-tracker/index\.html\?v=)[\w.-]+',
@@ -786,6 +790,17 @@ def bump_cache_token():
             with io.open(path, "w", encoding="utf-8") as f:
                 f.write(new)
             changed.append(rel)
+    # The minified copy the page loads carries the same token as a bare string literal
+    # (terser renames DATA_V), so it is replaced there by its shape: "?v=d" + 8 hex digits.
+    built = os.path.join(TRACKER, "app.min.js")
+    if os.path.exists(built):
+        with io.open(built, encoding="utf-8") as f:
+            text = f.read()
+        new = re.sub(r'"\?v=d[0-9a-f]{8}"', '"' + token + '"', text)
+        if new != text:
+            with io.open(built, "w", encoding="utf-8") as f:
+                f.write(new)
+            changed.append("app.min.js")
     if changed:
         print("cache token -> %s (%s)" % (token, ", ".join(changed)))
 

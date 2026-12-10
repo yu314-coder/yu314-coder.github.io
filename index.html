@@ -479,10 +479,13 @@
     var slots = document.querySelectorAll("[data-stat]");
     if (!slots.length || !window.fetch) return;
 
+    // One request per file for the whole page (the app cards below read the same snapshots), and
+    // revalidated with the server rather than cache-busted: an unchanged file costs a 304, not a download.
     function grab(url) {
-      return fetch(url + "?cb=" + Date.now())
+      var c = window.__snap || (window.__snap = {});
+      return c[url] || (c[url] = fetch(url, { cache: "no-cache" })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; });
+        .catch(function () { return null; }));
     }
     // ui.js animates .count elements on intersection, reading data-count at
     // that moment — and these sit near the top of the page, so it usually
@@ -585,10 +588,11 @@
       b.textContent = (label ? label + " " : "") + "v" + version;
       head.appendChild(b);
     }
-    function get(url) {
-      return fetch(url + "?cb=" + Date.now())
+    function get(url) {      // shared with the totals script above: one request per file
+      var c = window.__snap || (window.__snap = {});
+      return c[url] || (c[url] = fetch(url, { cache: "no-cache" })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .catch(function () { return null; });
+        .catch(function () { return null; }));
     }
 
     cards.forEach(function (slot) {

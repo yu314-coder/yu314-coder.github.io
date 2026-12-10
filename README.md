@@ -182,7 +182,7 @@ Current versions are on the site; the snapshots refresh them hourly.
 | `backfill-tf11-gfs.yml` | manual | Batch hindcasts from the GFS archive, one commit |
 | `refresh-appstore-stats.yml` | hourly, and after the other refreshes | App Store sales and analytics, app versions on both stores, PyPI versions |
 | `refresh-pypi-stats.yml` | twice a day | pypistats snapshots for my packages |
-| `bootstrap-subset.yml` | on pushes that touch a page or stylesheet | Runs `scripts/build_css.sh`: the Bootstrap subset and `style.min.css` the pages link, with a content-hash token; commits what changed |
+| `bootstrap-subset.yml` | on pushes that touch a page, stylesheet or tracker script | Runs `scripts/build_css.sh` (the Bootstrap subset and `style.min.css` the pages link, with a content-hash token) and `scripts/build_tracker.sh` (`assets/typhoon-tracker/app.min.js`, the minified script the explorer loads; edit `app.js`, never the minified file); commits what changed |
 | `refresh-data.yml` | every 30 min on weekdays (about hourly in practice) | Refreshes the home page's unlisted watchlist snapshot (`assets/data/sx.txt`); commits only when a quote moved |
 | `probe-*.yml` | manual | Read-only probes of the App Store analytics and the NCEI analysis archives |
 

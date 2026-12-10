@@ -2508,7 +2508,7 @@
     // One request per snapshot, however many places on the page read it.
     var snaps = {};
     function snap(url) {
-      return snaps[url] || (snaps[url] = fetch(url + "?cb=" + Date.now())
+      return snaps[url] || (snaps[url] = fetch(url, { cache: "no-cache" })
         .then(function (r) { return r.ok ? r.json() : null; })
         .catch(function () { return null; }));
     }
