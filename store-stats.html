@@ -1233,6 +1233,26 @@
         app.impressions ? Math.round(100 * app.page_views / app.impressions) + "% of impressions" : "product page opened"]);
       if (engViews) tileRows.push(["View to download", Math.round(100 * engUnits / engViews) + "%",
         fmt(engUnits) + " of " + fmt(engViews) + " over the same " + engDays.length + " days"]);
+      // Active devices, from Apple's App Sessions report: only people who agreed to share
+      // usage data, and only days when at least five of them opened the app. Apple's API
+      // gives a count per day and per calendar month, not the rolling 30 days that App
+      // Store Connect shows, so the month is labelled as a month.
+      var actRows = rows.filter(function (r) { return r.active_devices != null; });
+      if (actRows.length) {
+        var lastAct = actRows[actRows.length - 1], split = lastAct.active_by_device || {};
+        var parts = Object.keys(split).sort(function (a, b) { return split[b] - split[a]; })
+          .map(function (k) { return k + " " + fmt(split[k]); });
+        tileRows.push(["Active devices", "\u2248 " + fmt(lastAct.active_devices),
+          "on " + lastAct.date + (parts.length ? " \u2014 " + parts.join(" \u00b7 ") : "") + "; opted-in devices only"]);
+      }
+      var actMonths = app.active_months || [];
+      if (actMonths.length) {
+        var am = actMonths[actMonths.length - 1], mp = am.month.split("-");
+        var MN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        tileRows.push(["Active in " + MN[+mp[1] - 1], "\u2248 " + fmt(am.devices),
+          "devices that opened the app that month; opted-in only" +
+          (actMonths.length > 1 ? " \u2014 " + MN[+actMonths[actMonths.length - 2].month.split("-")[1] - 1] + " " + fmt(actMonths[actMonths.length - 2].devices) : "")]);
+      }
       tileRows.forEach(function (t) {
           tiles.innerHTML += '<div class="ss-tile"><div class="ss-k">' + t[0] + '</div><div class="ss-v">'
             + t[1] + '</div><div class="ss-sub">' + t[2] + '</div></div>';
@@ -1249,6 +1269,8 @@
         metrics.push({ key: "impressions", label: "Impressions", unit: "impressions / day" });
       if (rows.some(function (r) { return r.page_views != null; }))
         metrics.push({ key: "page_views", label: "Page views", unit: "page views / day" });
+      if (actRows.length > 1)
+        metrics.push({ key: "active_devices", label: "Active devices", unit: "active devices / day (opted-in)" });
 
       var trendHead = document.createElement("div");
       trendHead.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1.6rem 0 .6rem";
@@ -1272,6 +1294,16 @@
         var src = (mt.key === "installs" || mt.key === "dl_first_time") ? rows
                 : rows.filter(function (r) { return r[mt.key] != null; });
         wrap.innerHTML = "";
+        if (mt.key === "active_devices") {
+          // Not a running total underneath: active devices do not add up across days
+          // (the same device comes back), so the lower panel is that day's sessions.
+          wrap.appendChild(chart(src.map(function (r) { return { date: r.date, d: r.active_devices, c: r.sessions || 0 }; }),
+            mt.unit, wrap, ownMarks(app), { bottom: "sessions / day", bottomTip: "sessions" }));
+          legend.innerHTML = '<span><b style="background:' + cssVar("--ss-series-1") + '"></b>' + mt.unit + '</span>' +
+                             '<span><b style="background:' + cssVar("--ss-series-2") + '"></b>sessions / day</span>' +
+                             '<span>days Apple withheld (under five opted-in users) are left out</span>';
+          return;
+        }
         wrap.appendChild(chart(toSeries(src, mt.key), mt.unit, wrap, ownMarks(app)));
         legend.innerHTML = '<span><b style="background:' + cssVar("--ss-series-1") + '"></b>' + mt.unit + '</span>' +
                            '<span><b style="background:' + cssVar("--ss-series-2") + '"></b>cumulative total</span>';
