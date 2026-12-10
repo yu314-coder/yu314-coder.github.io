@@ -1235,9 +1235,9 @@
         fmt(engUnits) + " of " + fmt(engViews) + " over the same " + engDays.length + " days"]);
       // Active devices, from Apple's App Sessions report: only people who agreed to share
       // usage data. Apple's API gives a count per day (only when at least five opened the
-      // app) and per calendar month. The rolling 30 days that App Store Connect shows
-      // (active_30d) and the low days are read from Connect by hand
-      // (scripts/apply_appstore_active.py), so they stop at app.active_read_utc.
+      // app) and per calendar month, not the rolling 30 days App Store Connect shows;
+      // that one cannot be fetched automatically, so the page leaves it out. Older days
+      // were filled once from Connect.
       var actRows = rows.filter(function (r) { return r.active_devices != null; });
       if (actRows.length) {
         var lastAct = actRows[actRows.length - 1], split = lastAct.active_by_device || {};
@@ -1246,15 +1246,8 @@
         tileRows.push(["Active devices", "\u2248 " + fmt(lastAct.active_devices),
           "on " + lastAct.date + (parts.length ? " \u2014 " + parts.join(" \u00b7 ") : "") + "; opted-in devices only"]);
       }
-      var r30 = rows.filter(function (r) { return r.active_30d != null; });
-      var has30 = r30.some(function (r) { return r.active_30d > 0; });
       var actMonths = app.active_months || [];
-      if (has30) {
-        var l30 = r30[r30.length - 1], w30 = r30.length > 7 ? r30[r30.length - 8] : null;
-        tileRows.push(["Active, past 30 days", fmt(l30.active_30d),
-          "devices that opened the app in the 30 days to " + l30.date + "; opted-in only" +
-          (w30 ? " \u2014 " + fmt(w30.active_30d) + " a week earlier" : "")]);
-      } else if (actMonths.length) {
+      if (actMonths.length) {
         var am = actMonths[actMonths.length - 1], mp = am.month.split("-");
         var MN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
         tileRows.push(["Active in " + MN[+mp[1] - 1], "\u2248 " + fmt(am.devices),
@@ -1279,8 +1272,6 @@
         metrics.push({ key: "page_views", label: "Page views", unit: "page views / day" });
       if (actRows.length > 1)
         metrics.push({ key: "active_devices", label: "Active devices", unit: "active devices / day (opted-in)" });
-      if (has30 && r30.length > 1)
-        metrics.push({ key: "active_30d", label: "Active (30 days)", unit: "active in the past 30 days (opted-in)" });
 
       var trendHead = document.createElement("div");
       trendHead.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin:1.6rem 0 .6rem";
@@ -1304,16 +1295,6 @@
         var src = (mt.key === "installs" || mt.key === "dl_first_time") ? rows
                 : rows.filter(function (r) { return r[mt.key] != null; });
         wrap.innerHTML = "";
-        if (mt.key === "active_30d") {
-          // A rolling count, so no running total: the lower panel is that day's devices.
-          src = src.filter(function (r, i) { return r.active_30d > 0 || src.slice(0, i).some(function (q) { return q.active_30d > 0; }); });
-          wrap.appendChild(chart(src.map(function (r) { return { date: r.date, d: r.active_30d, c: r.active_devices || 0 }; }),
-            mt.unit, wrap, ownMarks(app), { bottom: "active devices / day", bottomTip: "that day" }));
-          legend.innerHTML = '<span><b style="background:' + cssVar("--ss-series-1") + '"></b>' + mt.unit + '</span>' +
-                             '<span><b style="background:' + cssVar("--ss-series-2") + '"></b>active devices / day</span>' +
-                             '<span>read from App Store Connect' + (app.active_read_utc ? " on " + app.active_read_utc : "") + '</span>';
-          return;
-        }
         if (mt.key === "active_devices") {
           // Not a running total underneath: active devices do not add up across days
           // (the same device comes back), so the lower panel is that day's sessions.
@@ -1321,7 +1302,7 @@
             mt.unit, wrap, ownMarks(app), { bottom: "sessions / day", bottomTip: "sessions" }));
           legend.innerHTML = '<span><b style="background:' + cssVar("--ss-series-1") + '"></b>' + mt.unit + '</span>' +
                              '<span><b style="background:' + cssVar("--ss-series-2") + '"></b>sessions / day</span>' +
-                             '<span>recent days under five opted-in users are left out until the next reading from App Store Connect</span>';
+                             '<span>recent days under five opted-in users are left out</span>';
           return;
         }
         wrap.appendChild(chart(toSeries(src, mt.key), mt.unit, wrap, ownMarks(app)));
