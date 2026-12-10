@@ -38,6 +38,7 @@
   <link href="assets/vendor/bootstrap-5.3.3/bootstrap.site.min.css" rel="stylesheet">
 
   <!-- Fonts: self-hosted (assets/fonts, @font-face in style.css). The body and heading faces are on the first screen of every page, so they start downloading now rather than after style.css is parsed. -->
+  <link rel="preconnect" href="https://sql-clickhouse.clickhouse.com" crossorigin>
   <link rel="preload" href="assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -79,7 +80,7 @@
     <div class="container">
       <p class="eyebrow eyebrow--rule">pypi analytics</p>
       <h1>PyPI Stats</h1>
-      <p class="lead-2 mb-0">Live download analytics for my open-source Python packages across rmt-denoise, cairometal, narrate, ollama-installer, and python-to-binary.<span data-live-downloads-wrap> — <span id="live-downloads"></span> fetches logged all-time, mirrors included; the count below has them removed.</span></p>
+      <p class="lead-2 mb-0">Live download analytics for my open-source Python packages across rmt-denoise, cairometal, narrate, ollama-installer, and python-to-binary.<span data-live-downloads-wrap> — <span id="live-downloads" style="display:inline-block;min-width:6ch;font-variant-numeric:tabular-nums">&hellip;</span> fetches logged all-time, mirrors included; the count below has them removed.</span></p>
     </div>
   </header>
 
