@@ -459,6 +459,109 @@ def download_breakdown(app_id, bearer):
     return per_day
 
 
+USAGE_CATEGORY = "APP_USAGE"
+
+
+def usage(app_id, bearer):
+    """Active devices and sessions, from the App Sessions report.
+
+    Returns ({date: {"active_devices", "sessions", "by_device": {type: n}}},
+             {"YYYY-MM": active devices in that calendar month}).
+
+    What the numbers are (Apple's report documentation, read 2026-12-10):
+      * only people who agreed to share usage data with developers, and only
+        when at least five of them had events, so these run far below downloads;
+      * "Unique Devices" is given per row (app version x device x OS version x
+        source x page x download date x territory). Rows are summed here, so a
+        device that falls in two rows on one day (say it updated the app that
+        day) is counted twice. The page says "about".
+      * Apple gives no rolling 30-day figure. The MONTHLY instance is the
+        calendar month, published on the fifth of the next one.
+    """
+    daily, monthly = [], []
+    offered = []
+    for access in ("ONE_TIME_SNAPSHOT", "ONGOING"):
+        rid, created = ensure_request(app_id, bearer, access)
+        if not rid or created:
+            continue
+        reports = api(f"/analyticsReportRequests/{rid}/reports"
+                      f"?filter[category]={USAGE_CATEGORY}&limit=200", bearer)
+        rows = reports.get("data", [])
+        if not offered:
+            offered = [r.get("attributes", {}).get("name", "?") for r in rows]
+        for r in rows:
+            n = (r.get("attributes", {}).get("name") or "").lower()
+            if "app sessions" in n and "standard" in n:
+                for gran, bag in (("DAILY", daily), ("MONTHLY", monthly)):
+                    inst = api(f"/analyticsReports/{r['id']}/instances"
+                               f"?filter[granularity]={gran}&limit=200", bearer)
+                    bag.extend(inst.get("data", []))
+                break
+    if offered:
+        log(f"    usage reports offered: {', '.join(offered)}")
+    if not daily and not monthly:
+        log("    App Sessions report not generated yet")
+        return {}, {}
+    log(f"    App Sessions: {len(daily)} daily and {len(monthly)} monthly instance(s)")
+
+    def read(instances):
+        """{(date, instance id): {"active_devices", "sessions", "by_device"}}"""
+        staging, logged = {}, False
+        for i in instances:
+            day = i.get("attributes", {}).get("processingDate")
+            segs = api(f"/analyticsReportInstances/{i['id']}/segments", bearer)
+            for sgm in segs.get("data", []):
+                url = sgm.get("attributes", {}).get("url")
+                if not url:
+                    continue
+                head, rows = read_segment(url)
+                if not rows:
+                    continue
+                if not logged:
+                    log(f"    App Sessions columns: {head}")
+                    logged = True
+                c_date = pick(head, "date") or "Date"
+                c_dev = pick(head, "unique", "devices")
+                c_ses = "Sessions" if "Sessions" in head else pick(head, "sessions")
+                c_kind = "Device" if "Device" in head else None
+                if not c_dev:
+                    log(f"    no Unique Devices column in {head} — skipping")
+                    continue
+                for row in rows:
+                    # The first column is the event date; "App Download Date" is another.
+                    d = (row.get("Date") or row.get(c_date) or day or "")[:10]
+                    if not d:
+                        continue
+                    try:
+                        n = int(float(row.get(c_dev) or 0))
+                        ses = int(float(row.get(c_ses) or 0)) if c_ses else 0
+                    except ValueError:
+                        continue
+                    slot = staging.setdefault((d, i["id"]),
+                                              {"active_devices": 0, "sessions": 0, "by_device": {}})
+                    slot["active_devices"] += n
+                    slot["sessions"] += ses
+                    if c_kind:
+                        k = (row.get(c_kind) or "").strip() or "Unknown"
+                        slot["by_device"][k] = slot["by_device"].get(k, 0) + n
+        best = {}
+        for (d, _inst), vals in staging.items():
+            cur = best.get(d)
+            if cur is None or vals["active_devices"] > cur["active_devices"]:
+                best[d] = vals
+        return best
+
+    per_day = read(daily)
+    per_month = {d[:7]: v["active_devices"] for d, v in read(monthly).items()}
+    if per_day:
+        log(f"    active devices: {len(per_day)} day(s), {min(per_day)} to {max(per_day)}, "
+            f"latest {per_day[max(per_day)]['active_devices']}")
+    if per_month:
+        log("    active devices by month: " +
+            ", ".join(f"{m} {n}" for m, n in sorted(per_month.items())))
+    return per_day, per_month
+
+
 # Download kinds kept per day: first-time downloads AND what was left out of them,
 # so the page can say so instead of implying Units is the whole story.
 DL_KINDS = ("installs", "first_time", "redownloads", "restores", "updates", "other")
@@ -519,7 +622,13 @@ def main():
             log(f"    downloads breakdown: {type(exc).__name__}: {exc}")
             dl = {}
 
-        if not per_day and not dl:
+        try:
+            use_day, use_month = usage(app_id, bearer)
+        except Exception as exc:                              # noqa: BLE001
+            log(f"    active devices: {type(exc).__name__}: {exc}")
+            use_day, use_month = {}, {}
+
+        if not per_day and not dl and not use_day and not use_month:
             continue
 
         path = OUT / f"{app_id}.json"
@@ -544,6 +653,19 @@ def main():
                 for key in DL_KINDS:
                     if key in vals:
                         row["dl_" + key] = vals[key]
+        # Active devices and sessions (opted-in devices only; see usage()).
+        for d, vals in use_day.items():
+            row = by_date.get(d)
+            if row is not None:
+                row["active_devices"] = vals["active_devices"]
+                row["sessions"] = vals["sessions"]
+                if vals["by_device"]:
+                    row["active_by_device"] = vals["by_device"]
+        if use_month:
+            months = dict((m["month"], m["devices"]) for m in payload.get("active_months") or [])
+            months.update(use_month)
+            payload["active_months"] = [{"month": m, "devices": n}
+                                        for m, n in sorted(months.items())]
         # Apple's downloads report leaves out a day with no downloads at all, and
         # the in-report zero fill only reaches the last day that HAD one. Days the
         # engagement report (same analytics source) covers are covered days, so a
