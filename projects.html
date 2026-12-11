@@ -362,7 +362,7 @@
                   <span class="badge-neutral mono ms-1">Offline</span>
                 </div>
               </div>
-              <p class="lead mb-0">A full 3D studio for iPhone and iPad, built on Blender&rsquo;s own engine. Blender&rsquo;s <code>bpy</code> module is compiled into the app, so modeling, modifiers, sculpting, Grease Pencil drawing, animation and rendering run Blender&rsquo;s real code on the device, under a touch-native SwiftUI and Metal interface. No account, no subscription, no cloud.</p>
+              <p class="lead mb-0">A full 3D studio for iPhone and iPad, built on Blender&rsquo;s own engine. Blender&rsquo;s <code>bpy</code> module is compiled into the app, so modeling, modifiers, sculpting, shading with nodes, Grease Pencil drawing, animation, video editing and rendering run Blender&rsquo;s real code on the device, under a touch-native SwiftUI and Metal interface in nine languages. No account, no subscription, no cloud.</p>
             </header>
 
             <div class="pt-actions d-flex flex-wrap justify-content-center align-items-center gap-3">
@@ -389,12 +389,16 @@
               <span class="feature-badge">Edit Mode</span>
               <span class="feature-badge">Modifier Stack</span>
               <span class="feature-badge">Sculpt &amp; Paint</span>
+              <span class="feature-badge">Shader Editor</span>
+              <span class="feature-badge">Dope Sheet &amp; Graph Editor</span>
+              <span class="feature-badge">Video Sequencer</span>
               <span class="feature-badge">Grease Pencil</span>
               <span class="feature-badge">Cycles on Metal</span>
               <span class="feature-badge">MP4 Animation</span>
               <span class="feature-badge">Image to 3D</span>
               <span class="feature-badge">.blend / glTF / USD / FBX</span>
               <span class="feature-badge">Apple Pencil &amp; Keyboard</span>
+              <span class="feature-badge">9 Languages</span>
             </div>
 
             <figure class="bl-shot mb-4">
@@ -426,7 +430,25 @@
               <div class="col-md-6 col-lg-4">
                 <div class="lib-category-card">
                   <h4 class="h5 h-sub">Modifiers &amp; Sculpt</h4>
-                  <p class="mt-1 mb-0" style="text-align:left;">Every modifier Blender holds, in Blender&rsquo;s stack order with Apply and reordering &mdash; Subdivision Surface, Mirror, Array, Boolean, Remesh, Shrinkwrap, Geometry Nodes and more. Sculpt Mode uses Blender&rsquo;s Essentials brushes with Dynamic Topology, masks and face sets.</p>
+                  <p class="mt-1 mb-0" style="text-align:left;">Every modifier Blender holds, in Blender&rsquo;s stack order with Apply and reordering &mdash; Subdivision Surface, Mirror, Array, Boolean, Remesh, Shrinkwrap, Geometry Nodes and more. Sculpt Mode runs Blender&rsquo;s own Essentials brushes, stroke for stroke as on the desktop, with pen pressure, Dynamic Topology, Voxel Remesh, masks, face sets and the mesh and cloth filters.</p>
+                </div>
+              </div>
+              <div class="col-md-6 col-lg-4">
+                <div class="lib-category-card">
+                  <h4 class="h5 h-sub">Shade <span class="lib-count-badge">Shader Editor</span></h4>
+                  <p class="mt-1 mb-0" style="text-align:left;">The Shading tab puts Blender&rsquo;s Shader Editor under the 3D View: add and link material nodes by touch, with Material Preview and Rendered shading above them.</p>
+                </div>
+              </div>
+              <div class="col-md-6 col-lg-4">
+                <div class="lib-category-card">
+                  <h4 class="h5 h-sub">Animate &amp; Edit Video <span class="lib-count-badge">Timeline</span></h4>
+                  <p class="mt-1 mb-0" style="text-align:left;">Keyframes in the Timeline, the Dope Sheet and the Graph Editor, with Blender&rsquo;s handles and interpolation. The Video Sequencer cuts movie, image, sound and text strips and renders them to MP4.</p>
+                </div>
+              </div>
+              <div class="col-md-6 col-lg-4">
+                <div class="lib-category-card">
+                  <h4 class="h5 h-sub">New in 1.4 <span class="lib-count-badge">in testing</span></h4>
+                  <p class="mt-1 mb-0" style="text-align:left;">A UV Editing tab with an editable UV Editor; armatures with Edit Mode, Pose Mode, bone constraints and Inverse Kinematics; Weight Paint; Quad View and split 3D Views; Apple Pencil double tap and squeeze; View in AR. Version 1.4 is in TestFlight testing and not on the App Store yet.</p>
                 </div>
               </div>
               <div class="col-md-6 col-lg-4">
@@ -489,7 +511,8 @@
                     <li>Blender&rsquo;s <code>bpy</code>, cross-compiled for iOS arm64 in <a href="https://github.com/yu314-coder/python-ios-lib" target="_blank" rel="noopener noreferrer" class="lib-link">python-ios-lib</a></li>
                     <li>SwiftUI interface and a Metal viewport over Blender&rsquo;s depsgraph</li>
                     <li>Names checked against Blender 5.2&rsquo;s own menus, toolbar and RNA</li>
-                    <li>Features checked in desktop Blender 5.2.1 with the app&rsquo;s context</li>
+                    <li>Features checked in desktop Blender 5.2.1 with the app&rsquo;s context; sculpt strokes compared with the desktop&rsquo;s vertex by vertex</li>
+                    <li>The interface in nine languages, using Blender&rsquo;s own translations</li>
                   </ul>
                 </div>
               </div>
