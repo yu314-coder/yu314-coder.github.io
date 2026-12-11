@@ -483,7 +483,42 @@
   }
 
   /* --------------------------------------------------------------------------- */
+  /* ---------------------------------------------------------------------------
+   * Latency: a service worker that serves pages and static files from the device
+   * (sw.js explains what it does and does not cache), and a fetch of the next page
+   * the moment a link is pointed at or touched, so the click finds it ready.
+   * ------------------------------------------------------------------------- */
+  function initFast() {
+    var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    var swOn = "serviceWorker" in navigator && location.protocol !== "file:" &&
+      (!local || (function () { try { return localStorage.getItem("sw") === "1"; } catch (e) { return false; } })());
+    if (swOn && window.top === window) {
+      var reg = function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); };
+      if (document.readyState === "complete") reg(); else window.addEventListener("load", reg);
+    }
+
+    var conn = navigator.connection || {};
+    if (conn.saveData || /2g/.test(conn.effectiveType || "")) return;
+    var seen = {};
+    var warm = function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+      if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
+      var u;
+      try { u = new URL(a.href, location.href); } catch (e) { return; }
+      if (u.origin !== location.origin || u.search || !/(\/|\.html)$/.test(u.pathname)) return;
+      if (u.pathname === location.pathname || seen[u.pathname]) return;
+      seen[u.pathname] = 1;
+      var l = document.createElement("link");
+      l.rel = "prefetch"; l.href = u.pathname; l.as = "document";
+      document.head.appendChild(l);
+    };
+    document.addEventListener("pointerover", warm, { passive: true });
+    document.addEventListener("touchstart", warm, { passive: true });
+    document.addEventListener("focusin", warm, { passive: true });
+  }
+
   ready(function () {
+    try { initFast(); } catch (e) {}
     try { initReveal(); } catch (e) {}
     try { initNavScroll(); } catch (e) {}
     try { initLiveDownloads(); } catch (e) {}
