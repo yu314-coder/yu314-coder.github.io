@@ -821,6 +821,13 @@
     function rowDownloads(r) {
       return r.dl_first_time != null ? r.dl_first_time : (r.installs || 0);
     }
+    // App-lifetime sessions: every day Apple reported sessions for, added up. null, not 0, when
+    // Apple has published none, so the ranking can show a dash -- a zero would claim Apple
+    // counted no sessions.
+    function appleSessions(a) {
+      var days = (a.rows || []).filter(function (r) { return r.sessions != null; });
+      return days.length ? days.reduce(function (t, r) { return t + r.sessions; }, 0) : null;
+    }
     // Days actually covered by the data: earliest date to latest, across every
     // app. This used to be Math.max of the per-app row counts, which reports
     // the longest SINGLE series — so it sat at 100 for days, pinned by
@@ -901,7 +908,12 @@
         { key: "page_views", label: "Page views", unitBase: "page views",
           rowsOf: function (a) { return a.rows; }, valueOf: function (r) { return r.page_views; },
           note: "Product-page views for every app, summed, from the same report as impressions and "
-            + "over the same days." }
+            + "over the same days." },
+        { key: "sessions", label: "Sessions", unitBase: "sessions",
+          rowsOf: function (a) { return a.rows; }, valueOf: function (r) { return r.sessions; },
+          note: "Opted-in users' sessions for every app Apple publishes them for, summed. A day only "
+            + "some of those apps reported is the sum of just those apps, so it reads lower; a day "
+            + "none reported is left out, not drawn as zero." }
       ]);
       // One choice of metric for the whole store: the picker at the top of the overview and the
       // chart's own buttons drive each other, so the ranking, the country list and the chart
@@ -1074,7 +1086,11 @@
           value: function (a) { return a.impressions || 0; },
           geo: function () { return { items: sumGeo("impression_territories", "impressions"), field: "impressions" }; } },
         page_views: { label: "Page views", word: "page views",
-          value: function (a) { return a.page_views || 0; }, geo: null }
+          value: function (a) { return a.page_views || 0; }, geo: null },
+        // Lifetime sessions, as the per-app tiles add them up. The store keeps no country split
+        // for sessions, so the country list says that instead of showing a blank.
+        sessions: { label: "Sessions", word: "sessions", value: appleSessions, geo: null,
+          geoNote: "Sessions are not broken down by country here, so there is no country list for them." }
       };
       function sumGeo(key, field) {
         var acc = {};
@@ -1090,18 +1106,25 @@
       wrap.appendChild(cmp);
       function rank(key) {
         var m = OV[key], vals = apps.map(m.value);
-        var total = vals.reduce(function (t, v) { return t + v; }, 0);
-        var max = Math.max.apply(null, vals.concat([1]));
+        // An app with no figure (null) goes last with a dash, never a zero-length bar.
+        var counted = vals.filter(function (v) { return v != null; });
+        var total = counted.reduce(function (t, v) { return t + v; }, 0);
+        var max = Math.max.apply(null, counted.concat([1]));
         cmpTitle.innerHTML = m.word + " by app &middot; " + fmt(total) + " in all";
         cmp.innerHTML = "";
-        apps.slice().sort(function (a, b) { return m.value(b) - m.value(a); }).forEach(function (a) {
-          var n = m.value(a);
+        apps.slice().sort(function (a, b) {
+          var va = m.value(a), vb = m.value(b);
+          if (va == null || vb == null) return (va == null ? 1 : 0) - (vb == null ? 1 : 0);
+          return vb - va;
+        }).forEach(function (a) {
+          var n = m.value(a), none = n == null;
           var row = document.createElement("button"); row.type = "button"; row.className = "ss-cmp-row";
           row.setAttribute("data-id", a.id);
+          if (none) row.title = "Apple has published no " + m.word + " for this app yet";
           row.innerHTML = '<span class="ss-cmp-name">' + iconHtml(a.id, "app-icon-sm") + '<span>' + a.app + '</span></span>'
             + '<span class="ss-cmp-track"><span class="ss-cmp-bar" style="width:'
-            + Math.max(2, Math.round(100 * n / max)) + '%"></span></span>'
-            + '<span class="ss-cmp-val">' + fmt(n) + '</span>';
+            + (none ? 0 : Math.max(2, Math.round(100 * n / max))) + '%"></span></span>'
+            + '<span class="ss-cmp-val">' + (none ? "—" : fmt(n)) + '</span>';
           cmp.appendChild(row);
         });
       }
@@ -1130,9 +1153,10 @@
         var block = g && g.items.length
           ? geoBlock(m.word + " by country &middot; all apps", g.items, g.field, m.word) : null;
         if (block) { geoSlot.appendChild(block); return; }
+        var reason = m.geoNote || ("Apple does not split " + m.word + " by country, so there is no "
+          + "country list for them.");
         geoSlot.innerHTML = '<p class="eyebrow eyebrow--rule">' + m.word + ' by country</p>' +
-          '<p class="ss-updated">Apple does not split ' + m.word + ' by country, so there is no '
-          + 'country list for them.</p>';
+          '<p class="ss-updated">' + reason + '</p>';
       }
 
       var pickFns = [], curKey = "downloads";
