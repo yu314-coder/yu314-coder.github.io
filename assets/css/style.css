@@ -1941,7 +1941,7 @@ body.theme-dark .chip-no { background: rgba(255,255,255,0.05); }
 }
 .pt-group__label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .pt-group__items { display: grid; gap: 0.6rem; }
-/* each group spans as many of the four columns as it has tiles: rows of 2+2, 3+1, 2+2 */
+/* each group spans as many of the four columns as it has tiles: rows of 2+2, 2+2, 1+2+1 */
 .pt-span-1 { grid-column: span 1; } .pt-span-1 .pt-group__items { grid-template-columns: minmax(0, 1fr); }
 .pt-span-2 { grid-column: span 2; } .pt-span-2 .pt-group__items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pt-span-3 { grid-column: span 3; } .pt-span-3 .pt-group__items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
