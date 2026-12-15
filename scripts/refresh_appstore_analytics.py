@@ -672,12 +672,24 @@ def main():
         # missing download row there is a zero. Without this GPS-location-app's
         # chart stopped at 2026-10-31, its last download, while the rest of the
         # page ran to 11-25.
-        if any(r.get("dl_first_time") is not None for r in by_date.values()):
+        # Only days at or before the newest day Apple has reported downloads for.
+        # The engagement report can reach a day the downloads report does not
+        # have yet (2026-12-14: Blender Local's downloads were missing while its
+        # impressions were in), and zero-filling that day put a false zero on the
+        # page. Downloads for later days are cleared below until Apple reports them.
+        newest_dl = max([d for d, vals in dl.items() if vals] +
+                        [r["date"] for r in by_date.values() if r.get("dl_first_time") is not None],
+                        default=None)
+        if newest_dl is not None:
             for d in per_day:
                 row = by_date.get(d)
-                if row is not None and row.get("dl_first_time") is None:
+                if row is not None and row.get("dl_first_time") is None and d <= newest_dl:
                     for key in DL_KINDS:
                         row["dl_" + key] = 0
+            for d, row in by_date.items():
+                if d > newest_dl:
+                    for key in DL_KINDS:
+                        row.pop("dl_" + key, None)
         rollup(payload)
         # The country split is stored only as totals, so it cannot be overlaid day by
         # day. Replace it only with a reading that covers at least as many
