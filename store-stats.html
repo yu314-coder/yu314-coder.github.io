@@ -50,7 +50,7 @@
     .ss-stk-tip .n{margin-left:auto;padding-left:1.2rem}
     .ss-expand{font:600 .74rem/1 JetBrains Mono,monospace;padding:.45rem .8rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer;flex:none}
     .ss-expand:hover,.ss-expand:focus-visible{color:#fff;border-color:var(--accent)}
-    .ss-all-bar{display:flex;justify-content:flex-end;margin:0 0 .5rem}
+    .ss-all-bar{display:flex;justify-content:flex-end;align-items:center;gap:.6rem;flex-wrap:wrap;margin:0 0 .5rem}
     .ss-zoom{position:fixed;inset:0;z-index:2000;background:rgba(6,8,16,.94);display:flex;flex-direction:column;padding:1rem 1.25rem;overflow:auto}
     .ss-zoom-head{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
     .ss-zoom-head h3{flex:1;margin:0;font:700 1.2rem/1.2 Inter,sans-serif;color:#fff}
@@ -171,7 +171,7 @@
       <div class="mb-3">
         <p class="eyebrow eyebrow--rule">every app &middot; both stores &middot; since the first launch</p>
         <h3 class="ss-pane-h">All downloads, day by day</h3>
-        <p class="lead-2 mb-0">Microsoft Store installs and App Store first-time downloads added together for every app: each app is its own colour, stacked on the others. The upper chart is each day, the lower one the running total since the first app went on sale.</p>
+        <p class="lead-2 mb-0">Microsoft Store installs and App Store first-time downloads added together for every app: each app is its own colour. <em>Stacked</em> lays the apps on top of each other; <em>Lines</em> draws each app as its own plain line. The upper chart is each day, the lower one the running total since the first app went on sale.</p>
       </div>
       <div id="ss-all-chart"></div>
     </div>
@@ -508,7 +508,29 @@
       });
       return { dates: dates, layers: layers, totD: totD, totC: totC };
     }
+    var ALL_MODE = "stack";       // "stack": apps on top of each other; "lines": one plain line each
+    function modeSwitch(onChange) {
+      var sel = document.createElement("div"); sel.className = "ss-metric-sel";
+      [["stack", "Stacked"], ["lines", "Lines"]].forEach(function (m) {
+        var b = document.createElement("button"); b.type = "button"; b.textContent = m[1];
+        b.className = ALL_MODE === m[0] ? "on" : "";
+        b.setAttribute("aria-pressed", ALL_MODE === m[0] ? "true" : "false");
+        b.onclick = function () {
+          ALL_MODE = m[0];
+          [].forEach.call(sel.children, function (o) {
+            o.className = o === b ? "on" : ""; o.setAttribute("aria-pressed", o === b ? "true" : "false");
+          });
+          onChange();
+        };
+        sel.appendChild(b);
+      });
+      return sel;
+    }
     function stackedChart(M, wrap, tall) {
+      var lines = ALL_MODE === "lines";
+      var peak = function (key) {
+        return Math.max.apply(null, M.layers.map(function (l) { return Math.max.apply(null, l[key]); }));
+      };
       var W = Math.max(320, wrap.clientWidth - 32), n = M.dates.length;
       var pad = { l: 54, r: 16, t: 20, b: 26 }, topH = 210, gap = 34, botH = 190;
       var H = pad.t + topH + gap + botH + pad.b, iw = W - pad.l - pad.r;
@@ -530,8 +552,10 @@
           fill: "#cfd6ea" }, title));
         return function (v) { return y0 + h - v / top * h; };
       }
-      var yD = panel("downloads / day, stacked by app", topY, topH, Math.max.apply(null, M.totD));
-      var yC = panel("cumulative total, stacked by app", botY, botH, M.totC[n - 1]);
+      var yD = panel("downloads / day, " + (lines ? "one line per app" : "stacked by app"), topY, topH,
+                     lines ? peak("d") : Math.max.apply(null, M.totD));
+      var yC = panel("cumulative total, " + (lines ? "one line per app" : "stacked by app"), botY, botH,
+                     lines ? peak("c") : M.totC[n - 1]);
       // Both panels are stacked area graphs: one band per app, lying on the apps below it.
       function bands(key, y) {
         var low = M.dates.map(function () { return 0; });
@@ -547,8 +571,20 @@
             stroke: l.color, "stroke-width": .6, "stroke-linejoin": "round" }));
         });
       }
-      bands("d", yD);
-      bands("c", yC);
+      // Plain graph: each app is its own line from zero, nothing stacked, starting the day the
+      // app first reported so a later app does not drag a flat line across months before it.
+      function plain(key, y) {
+        M.layers.slice().reverse().forEach(function (l) {
+          var d = "", v = l[key], from = M.dates.indexOf(l.first);
+          for (var i = Math.max(0, from); i < n; i++) {
+            d += (d ? "L" : "M") + (X(i) + bw / 2).toFixed(2) + " " + y(v[i]).toFixed(2);
+          }
+          svg.appendChild(el("path", { d: d, fill: "none", stroke: l.color, "stroke-width": 1.5,
+            "stroke-linejoin": "round", "stroke-linecap": "round" }));
+        });
+      }
+      if (lines) { plain("d", yD); plain("c", yC); }
+      else { bands("d", yD); bands("c", yC); }
       // x labels
       var want = Math.max(2, Math.min(9, Math.floor(iw / 95))), lastYr = "";
       for (var k = 0; k < want; k++) {
@@ -613,8 +649,14 @@
       var bar = document.createElement("div"); bar.className = "ss-all-bar";
       var ex = document.createElement("button"); ex.type = "button"; ex.className = "ss-expand";
       ex.textContent = "⤢ Expand"; ex.setAttribute("aria-label", "Expand chart to full screen");
-      ex.onclick = function () { openZoom("All downloads, stacked by app", M, ex); };
-      bar.appendChild(ex);
+      ex.onclick = function () { openZoom("All downloads, by app", M, ex); };
+      var sw = modeSwitch(function () { ALL.paint(); });
+      bar.appendChild(sw); bar.appendChild(ex);
+      // the full-screen view has its own switch; bring this one back in step when it closes
+      ALL.sync = function () {
+        var fresh = modeSwitch(function () { ALL.paint(); });
+        bar.replaceChild(fresh, sw); sw = fresh; ALL.paint();
+      };
       var wrap = document.createElement("div"); wrap.className = "ss-chartwrap";
       var note = document.createElement("p"); note.className = "ss-updated";
       note.textContent = "Microsoft Store successful installs plus App Store first-time downloads, "
@@ -641,6 +683,7 @@
                      '<div class="ss-zoom-body"><div class="ss-chartwrap"></div></div>';
       ov.querySelector("h3").textContent = title;
       var wrap = ov.querySelector(".ss-chartwrap"), closeB = ov.querySelector("button");
+      closeB.parentNode.insertBefore(modeSwitch(function () { draw(); }), closeB);
       var lg = stackLegend(M); lg.style.margin = ".7rem .2rem 0"; ov.appendChild(lg);
       function draw() {
         var w = wrap.clientWidth, h = Math.max(260, window.innerHeight - 190);
@@ -652,7 +695,7 @@
       function close() {
         window.removeEventListener("resize", draw); document.removeEventListener("keydown", key);
         if (wrap.firstChild && wrap.firstChild._hide) wrap.firstChild._hide();
-        document.body.style.overflow = ""; ov.remove(); if (opener) opener.focus();
+        document.body.style.overflow = ""; ov.remove(); if (ALL.sync) ALL.sync(); if (opener) opener.focus();
       }
       function key(e) { if (e.key === "Escape") close(); }
       closeB.onclick = close;
