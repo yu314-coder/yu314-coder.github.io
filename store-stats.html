@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Real download statistics for Yu, Yao-Hsing 尤耀星's apps — three on the Microsoft Store from Partner Center acquisitions, seven on Apple's App Store from App Store Connect sales reports.">
+  <meta name="description" content="Real download statistics for Yu, Yao-Hsing 尤耀星's apps — four on the Microsoft Store from Partner Center acquisitions, eight on Apple's App Store from App Store Connect sales reports.">
   <meta name="keywords" content="Yu, Yao-Hsing 尤耀星, Microsoft Store, App Store, downloads, acquisitions, units, ManimStudio, EigenDenoise, SidecarBridge, WhisperKit, Bootbox, Blender Local, app analytics">
   <meta name="author" content="Yu, Yao-Hsing 尤耀星">
   <meta name="robots" content="index, follow">
@@ -72,7 +72,7 @@
     <div class="container">
       <p class="eyebrow eyebrow--rule">app store analytics</p>
       <h1>Store Stats</h1>
-      <p class="lead-2 mb-0">Real download numbers for my published apps, read straight from each store's own reporting &mdash; three on the <strong>Microsoft Store</strong> from Partner Center's acquisitions report, seven on Apple's <strong>App Store</strong> from App Store Connect's sales reports. No estimates and no third-party trackers.</p>
+      <p class="lead-2 mb-0">Real download numbers for my published apps, read straight from each store's own reporting &mdash; four on the <strong>Microsoft Store</strong> from Partner Center's acquisitions report, eight on Apple's <strong>App Store</strong> from App Store Connect's sales reports. No estimates and no third-party trackers.</p>
     </div>
   </header>
 
@@ -148,6 +148,17 @@
         <p class="tracker-note mb-0">Pulled nightly from the App Store Connect API and committed as static JSON &mdash; the numbers below are whatever Apple last reported, never an estimate.</p>
       </div>
       <div id="as-app"><!-- populated by JS --></div>
+    </div>
+
+    <!-- Every app on both stores on one daily timeline, from the first launch to the newest
+         reported day. Hidden until both stores have loaded: half a total is worse than none. -->
+    <div class="ss-all" id="ss-all" style="margin-top:3rem" hidden>
+      <div class="mb-3">
+        <p class="eyebrow eyebrow--rule">every app &middot; both stores &middot; since the first launch</p>
+        <h3 class="ss-pane-h">All downloads, day by day</h3>
+        <p class="lead-2 mb-0">Microsoft Store installs and App Store first-time downloads added together for every app: bars are each day, the line is the running total since the first app went on sale.</p>
+      </div>
+      <div id="ss-all-chart"></div>
     </div>
   </section>
 
@@ -333,9 +344,10 @@
          { key, label, unitBase, rowsOf(app), valueOf(row), note }
        and the first one is shown first. Release lines stay on whichever is chosen: a jump in
        impressions is as much worth reading against a release as a jump in downloads. */
-    function combinedTrend(apps, metrics) {
-      var marks = releaseMarks(apps);
-      var marksKey = marksLegend(apps);
+    function combinedTrend(apps, metrics, opt) {
+      opt = opt || {};
+      var marks = opt.noMarks ? [] : releaseMarks(apps);
+      var marksKey = opt.noMarks ? "" : marksLegend(apps);
       var approx = marks.some(function (mk) { return mk.approx; });
       var history = apps.some(function (a) {
         return (a.versions || []).filter(function (v) { return !v.launch; }).length > 1;
@@ -386,7 +398,7 @@
         if (!cur) return;
         var gran = inferGranularity(cur.series);
         var unit = cur.unitBase + " / " + gran;
-        eyebrow.textContent = "all apps together · " + (GRAN_WORD[gran] || gran);
+        eyebrow.textContent = (opt.eyebrow || "all apps together") + " · " + (GRAN_WORD[gran] || gran);
         wrap.innerHTML = "";
         wrap.appendChild(chart(cur.series, unit, wrap, marks));
         legend.innerHTML = '<span><b style="background:' + cssVar("--ss-series-1") + '"></b>' + unit +
@@ -423,6 +435,69 @@
                onChange: function (fn) { listeners.push(fn); } };
     }
     var REPAINT = {};          // per-store repaint hook, called on resize and on store switch
+
+    /* ---- both stores on one daily timeline ------------------------------
+       Microsoft's daily_rows (installs + unknowns per day, the same basis as its weekly rows)
+       and Apple's daily first-time downloads, summed per calendar day from the first launch.
+       Each store's half arrives on its own; the chart is built once both are in, and rebuilt
+       from freshly fetched snapshots every 15 minutes while the page stays open, so an hourly
+       App Store refresh shows up without a reload. */
+    var ALL = { ms: null, apple: null, trend: null };
+    function allValue(r) { return r.dl_first_time != null ? r.dl_first_time : r.installs; }
+    function allRows(a) {
+      if (a.store === "apple") return appleRows(a);
+      return a.daily_rows || [];
+    }
+    function buildAll() {
+      if (!ALL.ms || !ALL.apple) return;
+      var host = document.getElementById("ss-all-chart"), sec = document.getElementById("ss-all");
+      var apps = ALL.ms.concat(ALL.apple);
+      var msThrough = ALL.ms.reduce(function (m, a) {
+        return a.daily_read_through && a.daily_read_through > m ? a.daily_read_through : m; }, "");
+      var t = combinedTrend(apps, [
+        { key: "all", label: "Downloads", unitBase: "downloads", rowsOf: allRows, valueOf: allValue,
+          note: "Microsoft Store successful installs plus App Store first-time downloads, "
+            + apps.length + " apps." + (msThrough
+              ? " The Microsoft half is hand-read and currently ends " + msThrough
+                + "; days after that hold App Store downloads only until the next read." : "")
+            + " The App Store half refreshes hourly, and this chart re-reads both while the page is open." }
+      ], { noMarks: true, eyebrow: "both stores" });
+      if (!t.series.length) return;
+      host.innerHTML = ""; host.appendChild(t.node);
+      sec.hidden = false;
+      t.paint();
+      ALL.trend = t;
+    }
+    window.addEventListener("resize", function () { if (ALL.trend) ALL.trend.paint(); });
+    // Days before an app's first release are not reported days (see the Apple loader below).
+    function trimToRelease(d) {
+      if (!d || !d.first_released) return d;
+      ["rows", "page_view_rows"].forEach(function (k) {
+        if (d[k]) d[k] = d[k].filter(function (r) { return !r.date || r.date >= d.first_released; });
+      });
+      return d;
+    }
+    function freshStore(base) {
+      var cb = "?cb=" + Date.now();
+      var get = function (u) {
+        return fetch(u + cb, { cache: "no-store" })
+          .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      };
+      return get(base + "index.json").then(function (idx) {
+        if (!idx || !idx.length) return null;
+        return Promise.all(idx.map(function (a) { return get(base + a.id + ".json"); }))
+          .then(function (l) { return l.every(Boolean) ? l : null; });   // never a partial total
+      });
+    }
+    setInterval(function () {
+      if (document.hidden || !ALL.trend) return;
+      Promise.all([freshStore(DATA), freshStore(APPLE_DATA)]).then(function (r) {
+        if (!r[0] || !r[1]) return;
+        ALL.ms = r[0];
+        ALL.apple = r[1].map(trimToRelease).filter(function (d) { return d.rows && d.rows.length; });
+        buildAll();
+      });
+    }, 15 * 60 * 1000);
 
     // Store-ID -> app-icon asset, so tabs and panel headers show the real icon
     // used everywhere else on the site (privacy.html, projects.html, index.html).
@@ -526,13 +601,13 @@
       var msTrend = combinedTrend(apps, [
         { key: "installs", label: "Installs", unitBase: "installs",
           rowsOf: function (a) { return a.rows; }, valueOf: function (r) { return r.installs; },
-          note: "Every Microsoft app summed. Partner Center is read weekly, so this cannot be daily "
-            + "without inventing days it was never measured on; weeks run Sunday to Saturday, "
+          note: "Every Microsoft app summed, a week per bar; weeks run Sunday to Saturday, "
             + "labelled by the Monday inside them, and the newest one is still filling." },
         { key: "views", label: "Page views", unitBase: "page views",
           rowsOf: function (a) { return a.page_view_rows; }, valueOf: function (r) { return r.views; },
           note: "Store-listing visits for every Microsoft app, summed, on the same weeks as installs." }
       ]);
+      ALL.ms = apps; buildAll();
       root.innerHTML = ""; root.appendChild(overview); root.appendChild(msTrend.node);
       root.appendChild(tabs); root.appendChild(body);
       msTrend.paint();
@@ -924,6 +999,7 @@
       overview.offer(apTrend.keys);
       overview.onPick(function (key) { apTrend.set(key, true); });
       apTrend.onChange(function (key) { overview.setMetric(key, true); });
+      ALL.apple = apps; buildAll();
       asRoot.innerHTML = "";
       asRoot.appendChild(overview); asRoot.appendChild(apTrend.node);
       asRoot.appendChild(tabs); asRoot.appendChild(body);
