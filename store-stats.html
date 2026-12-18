@@ -42,6 +42,26 @@
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 
   <link rel="stylesheet" href="assets/css/stats.css?v=20261124-metric">
+  <style>
+    .ss-each{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+    @media (max-width:900px){.ss-each{grid-template-columns:1fr}}
+    .ss-each-card{border:1px solid var(--line);border-radius:14px;padding:.9rem .9rem .6rem;min-width:0}
+    .ss-each-head{display:flex;align-items:center;gap:.65rem;margin-bottom:.6rem}
+    .ss-each-head .app-icon{width:34px;height:34px;flex:none}
+    .ss-each-head .app-icon img{width:100%;height:100%;border-radius:8px;display:block}
+    .ss-each-name{flex:1;min-width:0}
+    .ss-each-name b{display:block;font:700 .98rem/1.2 Inter,sans-serif;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ss-each-name span{font:400 .72rem/1.4 JetBrains Mono,monospace;color:var(--ink-3)}
+    .ss-expand{font:600 .74rem/1 JetBrains Mono,monospace;padding:.45rem .8rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer;flex:none}
+    .ss-expand:hover,.ss-expand:focus-visible{color:#fff;border-color:var(--accent)}
+    .ss-each-card .ss-chartwrap{padding:.6rem .5rem .3rem}
+    .ss-all-bar{display:flex;justify-content:flex-end;margin:0 0 .5rem}
+    .ss-zoom{position:fixed;inset:0;z-index:2000;background:rgba(6,8,16,.94);display:flex;flex-direction:column;padding:1rem 1.25rem;overflow:auto}
+    .ss-zoom-head{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
+    .ss-zoom-head h3{flex:1;margin:0;font:700 1.2rem/1.2 Inter,sans-serif;color:#fff}
+    .ss-zoom-body{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
+    .ss-zoom-body .ss-chartwrap{width:100%}
+  </style>
 </head>
 <body class="theme-dark">
   <script>/* The device class before the first paint. main.js / script.js set the same value at DOMContentLoaded (same test, kept in step with DeviceDetect.detect), but by then the page had painted, and the phone layout it switches on -- a smaller hero headline, a taller hero -- moved the page under the reader. */(function(){var u=(navigator.userAgent||'').toLowerCase(),w=Math.min(innerWidth,screen.width||innerWidth),t=('ontouchstart' in window)||navigator.maxTouchPoints>0,k=(/iphone|ipod|android.*mobile|windows phone|blackberry|bb10/.test(u)||(t&&w<600))?'phone':(/ipad/.test(u)||(u.indexOf('macintosh')>-1&&t)||(/android/.test(u)&&!/mobile/.test(u))||(t&&w>=600&&w<1180))?'tablet':'desktop';document.body.setAttribute('data-device',k)})()</script>
@@ -159,6 +179,11 @@
         <p class="lead-2 mb-0">Microsoft Store installs and App Store first-time downloads added together for every app: bars are each day, the line is the running total since the first app went on sale.</p>
       </div>
       <div id="ss-all-chart"></div>
+      <div class="mb-3" style="margin-top:2.25rem">
+        <p class="eyebrow eyebrow--rule">each app on its own</p>
+        <p class="lead-2 mb-0">The same days, one chart per app, busiest first. <em>Expand</em> opens any chart full-screen.</p>
+      </div>
+      <div class="ss-each" id="ss-each"></div>
     </div>
   </section>
 
@@ -463,12 +488,75 @@
             + " The App Store half refreshes hourly, and this chart re-reads both while the page is open." }
       ], { noMarks: true, eyebrow: "both stores" });
       if (!t.series.length) return;
-      host.innerHTML = ""; host.appendChild(t.node);
+      var allSeries = t.series;
+      var bar = document.createElement("div"); bar.className = "ss-all-bar";
+      bar.appendChild(expandBtn("All apps, both stores", allSeries));
+      host.innerHTML = ""; host.appendChild(bar); host.appendChild(t.node);
       sec.hidden = false;
       t.paint();
       ALL.trend = t;
+
+      // One chart per app, on that app's own days and its own scale.
+      var each = document.getElementById("ss-each");
+      each.innerHTML = ""; ALL.cards = [];
+      apps.map(function (a) {
+        var sr = combinedSeries([a], allRows, allValue);
+        return { a: a, sr: sr, total: sr.length ? sr[sr.length - 1].c : 0 };
+      }).filter(function (x) { return x.sr.length; })
+        .sort(function (x, y) { return y.total - x.total; })
+        .forEach(function (x) {
+          var a = x.a, store = a.store === "apple" ? "App Store" : "Microsoft Store";
+          var card = document.createElement("div"); card.className = "ss-each-card";
+          var head = document.createElement("div"); head.className = "ss-each-head";
+          head.innerHTML = iconHtml(a.id) + '<div class="ss-each-name"><b></b><span></span></div>';
+          head.querySelector("b").textContent = a.app;
+          head.querySelector(".ss-each-name span").textContent = store + " \u00b7 " + fmt(x.total) +
+            " \u00b7 " + x.sr[0].date + " to " + x.sr[x.sr.length - 1].date;
+          head.appendChild(expandBtn(a.app + " \u2014 " + store, x.sr));
+          var wrap = document.createElement("div"); wrap.className = "ss-chartwrap";
+          card.appendChild(head); card.appendChild(wrap); each.appendChild(card);
+          var paint = function () { wrap.innerHTML = ""; wrap.appendChild(chart(x.sr, "downloads / day", wrap)); };
+          paint(); ALL.cards.push(paint);
+        });
     }
-    window.addEventListener("resize", function () { if (ALL.trend) ALL.trend.paint(); });
+    // Full-screen view of one chart. The chart is drawn for a narrower width than the screen
+    // and scaled up by its viewBox, so it fills the height as well instead of staying a strip.
+    function expandBtn(title, series) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "ss-expand";
+      b.textContent = "\u2922 Expand"; b.setAttribute("aria-label", "Expand chart: " + title);
+      b.onclick = function () { openZoom(title, series, b); };
+      return b;
+    }
+    function openZoom(title, series, opener) {
+      var ov = document.createElement("div"); ov.className = "ss-zoom";
+      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", title);
+      ov.innerHTML = '<div class="ss-zoom-head"><h3></h3><button type="button" class="ss-expand">\u2715 Close</button></div>' +
+                     '<div class="ss-zoom-body"><div class="ss-chartwrap"></div></div>';
+      ov.querySelector("h3").textContent = title;
+      var wrap = ov.querySelector(".ss-chartwrap"), closeB = ov.querySelector("button");
+      function draw() {
+        var w = wrap.clientWidth, h = Math.max(260, window.innerHeight - 130);
+        var scale = Math.max(1, Math.min(2.2, h / 366, w / 360));
+        wrap.innerHTML = "";
+        var svg = chart(series, "downloads / day", { clientWidth: Math.round((w - 32) / scale) + 32 });
+        svg.style.height = "auto";      // let the viewBox scale it up to the full width
+        wrap.appendChild(svg);
+      }
+      function close() {
+        window.removeEventListener("resize", draw); document.removeEventListener("keydown", key);
+        document.body.style.overflow = ""; ov.remove(); if (opener) opener.focus();
+      }
+      function key(e) { if (e.key === "Escape") close(); }
+      closeB.onclick = close;
+      ov.addEventListener("click", function (e) { if (e.target === ov || e.target.className === "ss-zoom-body") close(); });
+      document.addEventListener("keydown", key); window.addEventListener("resize", draw);
+      document.body.style.overflow = "hidden";
+      document.body.appendChild(ov); draw(); closeB.focus();
+    }
+    window.addEventListener("resize", function () {
+      if (ALL.trend) ALL.trend.paint();
+      (ALL.cards || []).forEach(function (p) { p(); });
+    });
     // Days before an app's first release are not reported days (see the Apple loader below).
     function trimToRelease(d) {
       if (!d || !d.first_released) return d;
