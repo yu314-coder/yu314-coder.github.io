@@ -62,6 +62,7 @@ APPS = {
     "6764759491": "WhisperKit",
     "6782149582": "Bootbox",
     "6806630544": "Blender Local",
+    "6818002243": "Speed-Camera",
 }
 
 # How far back to reach on a cold start: everything Apple keeps, which is about
