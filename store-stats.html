@@ -532,32 +532,23 @@
       }
       var yD = panel("downloads / day, stacked by app", topY, topH, Math.max.apply(null, M.totD));
       var yC = panel("cumulative total, stacked by app", botY, botH, M.totC[n - 1]);
-      // daily: one path of bar rectangles per app
-      var base = M.totD.map(function () { return 0; });
-      var barW = Math.max(0.6, bw - (bw > 3 ? 1 : 0));
-      M.layers.forEach(function (l) {
-        var dp = "";
-        l.d.forEach(function (v, i) {
-          if (!v) return;
-          var y1 = yD(base[i] + v), y0 = yD(base[i]);
-          dp += "M" + X(i).toFixed(2) + " " + y0.toFixed(2) + "V" + y1.toFixed(2) +
-                "h" + barW.toFixed(2) + "V" + y0.toFixed(2) + "Z";
-          base[i] += v;
+      // Both panels are stacked area graphs: one band per app, lying on the apps below it.
+      function bands(key, y) {
+        var low = M.dates.map(function () { return 0; });
+        M.layers.forEach(function (l) {
+          var up = "", down = "", v = l[key];
+          for (var i = 0; i < n; i++) {
+            var x = (X(i) + bw / 2).toFixed(2);
+            up += (i ? "L" : "M") + x + " " + y(low[i] + v[i]).toFixed(2);
+            down = "L" + x + " " + y(low[i]).toFixed(2) + down;
+            low[i] += v[i];
+          }
+          svg.appendChild(el("path", { d: up + down + "Z", fill: l.color, "fill-opacity": .85,
+            stroke: l.color, "stroke-width": .6, "stroke-linejoin": "round" }));
         });
-        if (dp) svg.appendChild(el("path", { d: dp, fill: l.color }));
-      });
-      // cumulative: one band per app between the stack below it and its own top
-      var low = M.totC.map(function () { return 0; });
-      M.layers.forEach(function (l) {
-        var up = "", down = "";
-        for (var i = 0; i < n; i++) {
-          var x = (X(i) + bw / 2).toFixed(2);
-          up += (i ? "L" : "M") + x + " " + yC(low[i] + l.c[i]).toFixed(2);
-          down = "L" + x + " " + yC(low[i]).toFixed(2) + down;
-          low[i] += l.c[i];
-        }
-        svg.appendChild(el("path", { d: up + down + "Z", fill: l.color, "fill-opacity": .82 }));
-      });
+      }
+      bands("d", yD);
+      bands("c", yC);
       // x labels
       var want = Math.max(2, Math.min(9, Math.floor(iw / 95))), lastYr = "";
       for (var k = 0; k < want; k++) {
