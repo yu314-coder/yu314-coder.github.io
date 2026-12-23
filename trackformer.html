@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="TrackFormer 1.3, an open-source research model that forecasts global weather maps and western-Pacific typhoon routes, central pressure, temperature and rain to +120 h from current-weather analyses: example forecasts, how it works, results on 2024–2026 against NOAA GFS and Google DeepMind, limits, and downloads.">
-  <meta name="keywords" content="TrackFormer, TrackFormer 1.3, typhoon forecasting, weather forecasting, tropical cyclone, western Pacific, machine learning, model card, Yu Yao-Hsing">
+  <meta name="description" content="TrackFormer 1.4, an open-source research model that forecasts pressure, wind, temperature and rain of the whole globe and cyclone routes in every ocean to +120 h, from current weather only: examples, scores against NOAA GFS, limits and downloads.">
+  <meta name="keywords" content="TrackFormer, TrackFormer 1.4, TrackFormer 1.3, typhoon forecasting, weather forecasting, tropical cyclone, western Pacific, machine learning, model card, Yu Yao-Hsing">
   <meta name="author" content="Yu, Yao-Hsing 尤耀星">
   <meta name="robots" content="index, follow">
 
@@ -19,7 +19,7 @@
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="TrackFormer 1.3 — Global Weather and Typhoon Forecasts">
+  <meta property="og:title" content="TrackFormer 1.4 — Global Weather and Typhoon Forecasts">
   <meta property="og:description" content="An open-source weather-research model that runs on a home computer: what it forecasts, how it works, and how it scores on 2024–2026 against NOAA GFS and Google DeepMind.">
   <meta property="og:url" content="https://yu314-coder.github.io/trackformer.html">
   <meta property="og:image" content="https://yu314-coder.github.io/assets/img/og-image.png">
@@ -28,7 +28,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://yu314-coder.github.io/assets/img/og-image.png">
 
-  <title>TrackFormer 1.3 — Global Weather and Typhoon Forecasts | Yu, Yao-Hsing 尤耀星</title>
+  <title>TrackFormer 1.4 — Global Weather and Typhoon Forecasts | Yu, Yao-Hsing 尤耀星</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -122,18 +122,18 @@
       <p class="eyebrow eyebrow--rule reveal">Weather and typhoon forecasting AI &middot; model card</p>
       <h1 class="reveal">TrackFormer</h1>
       <div class="d-flex flex-wrap gap-2 mb-3 reveal">
-        <span class="badge-accent mono">1.3 &middot; released 5 Dec 2026</span>
-        <span class="badge-neutral mono">whole globe + western Pacific</span>
+        <span class="badge-accent mono">1.4 &middot; released 23 Dec 2026</span>
+        <span class="badge-neutral mono">whole globe, every ocean</span>
         <span class="badge-neutral mono">+6 to +120 h</span>
-        <span class="badge-neutral mono">about 20 s on a laptop CPU</span>
+        <span class="badge-neutral mono">one file, 80 M weights</span>
         <span class="badge-neutral mono">MIT</span>
       </div>
-      <p class="lead-2 reveal mc-hero__lead"><strong>TrackFormer&nbsp;1.3</strong> is an open-source weather-research model that runs on an ordinary home computer. From the current weather alone it forecasts the whole globe every six hours to +120&nbsp;h: pressure and wind maps, ground wind and temperature, and, for the Western Pacific, typhoon routes, central pressure, fine temperature and rain. On the typhoons of 2024&ndash;2026, seasons no model had seen, its route error is 228&nbsp;km, against 240&nbsp;km for the operational NOAA GFS forecast, 214&nbsp;km for Google DeepMind WeatherNext and 359&nbsp;km for TrackFormer&nbsp;1.2. This page is the model card: what it forecasts, how it works, how it scores, where it is weak, and where the weights live.</p>
+      <p class="lead-2 reveal mc-hero__lead"><strong>TrackFormer&nbsp;1.4</strong> is an open-source weather-research model. From the current weather alone it forecasts pressure, wind, temperature and rain of the whole globe at 0.5&deg;, every six hours to +120&nbsp;h, and the routes of tropical cyclones in every ocean. In the test since July&nbsp;2025 its rain amounts are closer than those of the operational NOAA GFS forecast at every lead; GFS is still ahead on global pressure and temperature. The first part of this page is about 1.4, the detailed model card of 1.3 follows below.</p>
       <div class="d-flex flex-wrap justify-content-start gap-2 mc-hero__links reveal">
-        <a href="https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.3" target="_blank" rel="noopener noreferrer" class="badge-btn">Download release 1.3</a>
-        <a href="https://github.com/yu314-coder/typhoon-predict/blob/main/models/trackformer_1_3/README.md" target="_blank" rel="noopener noreferrer" class="badge-btn">Model guide</a>
+        <a href="https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.4" target="_blank" rel="noopener noreferrer" class="badge-btn">Download release 1.4</a>
+        <a href="https://github.com/yu314-coder/typhoon-predict/blob/main/models/trackformer_1_4/README.md" target="_blank" rel="noopener noreferrer" class="badge-btn">Model guide</a>
         <a href="https://trackformer-weather-lab.euler-yu.workers.dev/live" target="_blank" rel="noopener noreferrer" class="badge-btn">Live forecasts</a>
-        <a href="https://huggingface.co/euler314/trackformer-1.3" target="_blank" rel="noopener noreferrer" class="badge-btn">Hugging Face</a>
+        <a href="https://huggingface.co/euler314/trackformer-1.4" target="_blank" rel="noopener noreferrer" class="badge-btn">Hugging Face</a>
         <a href="https://github.com/yu314-coder/typhoon-predict" target="_blank" rel="noopener noreferrer" class="badge-btn">GitHub</a>
         <a href="typhoon-tracks.html" class="badge-btn">Typhoon Tracks</a>
       </div>
@@ -146,8 +146,12 @@
         <nav class="mc-toc" aria-label="On this page">
           <p class="mc-toc__title">On this page</p>
           <ol>
-            <li><a href="#overview">Overview</a></li>
-            <li><a href="#example-forecasts">Example forecasts</a></li>
+            <li><a href="#v14">TrackFormer 1.4</a></li>
+            <li><a href="#v14-examples">1.4: examples</a></li>
+            <li><a href="#v14-results">1.4: results</a></li>
+            <li><a href="#v14-run">1.4: run it, limits</a></li>
+            <li><a href="#overview">1.3: overview</a></li>
+            <li><a href="#example-forecasts">1.3: example forecasts</a></li>
             <li><a href="#what-it-forecasts">What it forecasts</a></li>
             <li><a href="#how-it-works">How it works</a></li>
             <li><a href="#inputs">Data it needs</a></li>
@@ -163,9 +167,86 @@
       </aside>
       <article class="col-lg-9 mc-article">
 
-    <!-- Overview -->
+    <!-- TrackFormer 1.4 -->
     <div class="mb-4">
-      <h2 class="mc-h2" id="overview">Overview</h2>
+      <h2 class="mc-h2" id="v14">TrackFormer 1.4</h2>
+      <ul class="mc-steps mc-overview">
+        <li><strong>The whole globe at 0.5&deg;</strong> &mdash; sea-level pressure, 10&nbsp;m wind, 2&nbsp;m temperature and rain every six hours to +120&nbsp;h. Rain comes as an expected amount, as chances of 1, 10, 25 and 50&nbsp;mm, and as one realistic map</li>
+        <li><strong>Cyclones in every ocean</strong> &mdash; a route and a depth for each storm that exists at the issue time. 1.3 had routes for the Western Pacific only</li>
+        <li><strong>Current weather in, nothing else</strong> &mdash; NOAA&rsquo;s hour-zero analyses and the reported position and pressure of each storm. No forecast of any other model is an input</li>
+        <li><strong>One file of weights, one file of code</strong> &mdash; 385&nbsp;MB, 80&nbsp;million weights. A graphics chip is used when there is one, and is not required</li>
+        <li><strong>Research release</strong> &mdash; not an operational warning service. Follow official warnings for safety-critical decisions</li>
+      </ul>
+    </div>
+
+    <div class="mb-4">
+      <h2 class="mc-h2" id="v14-examples">1.4: example forecasts</h2>
+      <p class="small mb-3">Ditwah and Koto with their rain, Hurricane Narda, and Saudel and Lala in one run. Then every five-day forecast of the test at once: 526 of them, 105 storms. Narrated by a synthetic voice, with captions in the player.</p>
+      <video class="mc-gallery__video" style="aspect-ratio:16/9;" controls playsinline preload="none" width="1280" height="720"
+             poster="assets/img/trackformer14/poster-examples.webp?v=20261224" aria-label="TrackFormer 1.4 example forecasts, narrated">
+        <source src="assets/video/trackformer14/examples.mp4?v=20261224" type="video/mp4">
+        <track kind="captions" srclang="en" label="English" src="assets/video/trackformer14/examples.en.vtt?v=20261224">
+      </video>
+      <div class="table-responsive text-start mt-3">
+        <table class="table table-sm small mb-0 tf-num">
+          <thead><tr><th>Storm, issue date</th><th>1.4 day&nbsp;3</th><th>1.4 day&nbsp;5</th><th>GFS day&nbsp;3</th><th>GFS day&nbsp;5</th></tr></thead>
+          <tbody>
+              <tr><td style="white-space:nowrap;">Ditwah, 27&nbsp;Nov&nbsp;2025</td><td>46</td><td>37</td><td>43</td><td>&ndash;</td></tr>
+              <tr><td style="white-space:nowrap;">Koto, 27&nbsp;Nov&nbsp;2025</td><td>109</td><td>36</td><td>198</td><td>215</td></tr>
+              <tr><td style="white-space:nowrap;">Narda, 24&nbsp;Sep&nbsp;2025</td><td>37</td><td>135</td><td>250</td><td>629</td></tr>
+              <tr><td style="white-space:nowrap;">Saudel, 23&nbsp;Aug&nbsp;2026</td><td>63</td><td>299</td><td>112</td><td>473</td></tr>
+              <tr><td style="white-space:nowrap;">Lala, 23&nbsp;Aug&nbsp;2026</td><td>84</td><td>177</td><td>161</td><td>178</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mc-cap mb-0">Kilometres between the forecast (issued at 00&nbsp;UTC) and the official best track. These five were chosen because they went well. Over all 526 forecasts, half are within 76&nbsp;km after one day, 183&nbsp;km after three and 360&nbsp;km after five, and 56 are more than 1,000&nbsp;km off on day five.</p>
+    </div>
+
+    <div class="mb-4">
+      <h2 class="mc-h2" id="v14-results">1.4: results</h2>
+      <div class="table-responsive text-start">
+        <table class="table table-sm small mb-0 tf-num">
+          <thead><tr><th>Error at +24 / +72 / +120 h (lower is better)</th><th>TrackFormer 1.4</th><th>TrackFormer 1.3</th><th>NOAA GFS</th></tr></thead>
+          <tbody>
+              <tr><td>Cyclone route, all oceans (km)</td><td>89 / 235 / 465</td><td>not forecast</td><td>92 / 203 / 417</td></tr>
+              <tr><td>Cyclone route, Western Pacific (km)</td><td>93 / 277 / 583</td><td>106 / 289 / 578</td><td>106 / 271 / 550</td></tr>
+              <tr><td>Lowest pressure of cyclones (hPa)</td><td>5.2 / 11.1 / 13.1</td><td>14.0 / 18.6 / 20.5</td><td>3.9 / 7.0 / 9.2</td></tr>
+              <tr><td>Pressure around cyclones (hPa)</td><td>1.61 / 3.14 / 4.55</td><td>2.05 / 3.35 / 4.64</td><td>1.16 / 2.97 / 4.64</td></tr>
+              <tr><td>Sea-level pressure, globe (hPa)</td><td>1.29 / 2.67 / 4.44</td><td>2.20 / 3.59 / 5.00</td><td>0.77 / 2.06 / 3.84</td></tr>
+              <tr><td>Temperature at 2 m, globe (K)</td><td>1.23 / 1.61 / 1.97</td><td>1.77 / 2.06 / 2.32</td><td>0.72 / 1.33 / 1.89</td></tr>
+              <tr><td>Wind at 10 m, globe (m/s)</td><td>2.21 / 3.35 / 4.46</td><td>2.62 / 3.70 / 4.63</td><td>1.70 / 3.18 / 4.62</td></tr>
+              <tr><td>Six-hour rain, 60&deg;N&ndash;60&deg;S (mm)</td><td>2.57 / 2.77 / 2.95</td><td>not forecast</td><td>2.81 / 3.15 / 3.44</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="mc-cap">Forecasts issued at 00&nbsp;UTC from 1&nbsp;July&nbsp;2025. Root-mean-square error for maps, mean error for routes. Every model is compared at 0.5&deg; with the GFS analysis of the verifying time, which favours GFS.</p>
+      <ul class="mc-steps">
+        <li><strong>Better than GFS</strong> for rain amounts at every lead, for wind at +120&nbsp;h, and on average for Western Pacific routes</li>
+        <li><strong>GFS is better</strong> for global pressure and temperature at every lead, for cyclone depth, and for routes over all oceans from +48&nbsp;h</li>
+        <li><strong>Against 1.3</strong>, pressure, wind and temperature are better at every lead, and cyclones are much closer to their real depth</li>
+      </ul>
+      <img src="assets/img/trackformer14/benchmark.webp?v=20261224" width="1950" height="988" loading="lazy" decoding="async" class="img-fluid" style="border-radius:12px;" alt="Eight charts of forecast error by lead time for TrackFormer 1.4, TrackFormer 1.3 and NOAA GFS">
+      <p class="mc-cap mb-0">The same scores at every lead. Chart from the release.</p>
+    </div>
+
+    <div class="mb-5">
+      <h2 class="mc-h2" id="v14-run">1.4: run it, and its limits</h2>
+      <p class="small mb-2">Take <a href="https://github.com/yu314-coder/typhoon-predict/releases/download/trackformer-1.4/trackformer_1_4.py" target="_blank" rel="noopener noreferrer"><code>trackformer_1_4.py</code></a>. On the first run it downloads the weights and checks them, then reads the current weather from NOAA&rsquo;s public archive (about 80&nbsp;MB, no account).</p>
+      <pre class="mc-code"><code>python -m pip install torch numpy scipy eccodes
+python trackformer_1_4.py --latest --output forecast.npz</code></pre>
+      <ul class="mc-steps mb-0">
+        <li>Cyclones are still too shallow at long leads (13&nbsp;hPa off at +120&nbsp;h), and the strongest winds near them are on average 9&ndash;12&nbsp;m/s too weak: do not use the wind maps to judge how dangerous a storm is</li>
+        <li>Maps get smoother with lead time. For heavy rain, use the chances or the realistic map instead of the expected amount</li>
+        <li>A cyclone that forms after the issue time gets no route</li>
+        <li>The scoring period was also used to accept or reject steps of 1.4, so scores on new seasons can be somewhat worse</li>
+      </ul>
+      <p class="small mt-3 mb-0">All rules and file formats are in the <a href="https://github.com/yu314-coder/typhoon-predict/blob/main/models/trackformer_1_4/README.md" target="_blank" rel="noopener noreferrer">model guide</a>.</p>
+    </div>
+
+    <!-- Overview of 1.3 -->
+    <div class="mb-4">
+      <h2 class="mc-h2" id="overview">TrackFormer 1.3: model card</h2>
+      <p class="small mb-3">Everything from here on describes version&nbsp;1.3, released on 5&nbsp;December&nbsp;2026.</p>
       <ul class="mc-steps mc-overview">
         <li><strong>Current weather in, five days out</strong> &mdash; every input is a weather analysis valid at or before the issue time (NOAA GFS current-weather files in live use), plus the agency-analysed central pressure of a named storm at issue time. No forecast of any other model is an input</li>
         <li><strong>It finds the storm itself</strong> &mdash; typhoon routes come from the model's own detected lows. The storm position is not given to the networks; an agency position only decides which detected low gets the storm's name</li>
@@ -186,7 +267,7 @@
 
     <!-- Example forecasts -->
     <div class="mb-4">
-      <h2 class="mc-h2" id="example-forecasts">Example forecasts</h2>
+      <h2 class="mc-h2" id="example-forecasts">1.3: example forecasts</h2>
       <p class="small mb-3">Forecasts of storms that reached 940&nbsp;hPa or deeper (and one weaker storm), none in the training data. Each film is one run, no ensemble, one frame per six-hour lead: the model's pressure map with its storm drawn in at the forecast position and central pressure, the route, and the central pressure and class against the observed best track.</p>
       <div class="mc-gallery">
         <div class="mc-gallery__tabs" role="tablist" aria-label="Example forecast">
@@ -488,7 +569,7 @@ python predict_storm.py example/storm_inputs_champi_20261019T00Z.npz example/fix
       <h2 class="mc-h2" id="on-this-site">On this site</h2>
       <ul class="small text-start mc-steps mb-0">
         <li><strong>Live 1.3 forecasts</strong> are on the project's own <a href="https://trackformer-weather-lab.euler-yu.workers.dev/live" target="_blank" rel="noopener noreferrer">live page</a>.</li>
-        <li><strong>The <a href="typhoon-tracks.html">Typhoon Tracks</a> explorer still draws TrackFormer&nbsp;1.2.</strong> It reads 1.2's saved forecasts from the TrackFormer Weather Lab's public, read-only API in your browser, on live JMA storms and past ones, and falls back to 1.1 where 1.2 has no run. 1.3 is not wired into the explorer yet.</li>
+        <li><strong>The <a href="typhoon-tracks.html">Typhoon Tracks</a> explorer still draws TrackFormer&nbsp;1.2.</strong> It reads 1.2's saved forecasts from the TrackFormer Weather Lab's public, read-only API in your browser, on live JMA storms and past ones, and falls back to 1.1 where 1.2 has no run. 1.3 and 1.4 are not wired into the explorer yet.</li>
         <li>1.2's own card (architecture, 50-member ensemble, its benchmark against 1.1 and its paper) is now its <a href="https://github.com/yu314-coder/typhoon-predict/blob/main/models/trackformer_1_2_field/RELEASE_1_2.md" target="_blank" rel="noopener noreferrer">release page</a>.</li>
       </ul>
     </div>
@@ -517,7 +598,8 @@ python predict_storm.py example/storm_inputs_champi_20261019T00Z.npz example/fix
         <table class="table table-sm small mb-0">
           <thead><tr><th>Version</th><th>Released</th><th>What it is</th></tr></thead>
           <tbody>
-            <tr><td><a href="https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.3" target="_blank" rel="noopener noreferrer"><strong>1.3</strong></a></td><td>5 Dec 2026</td><td>Global weather maps, ground wind and temperature, and western-Pacific typhoon routes, central pressure, fine temperature and rain; finds the storm itself; this card</td></tr>
+            <tr><td><a href="https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.4" target="_blank" rel="noopener noreferrer"><strong>1.4</strong></a></td><td>23 Dec 2026</td><td>Global maps and rain at 0.5&deg;, cyclone routes and depth in every ocean, one weight file. <a href="https://github.com/yu314-coder/typhoon-predict/blob/main/models/trackformer_1_4/README.md" target="_blank" rel="noopener noreferrer">Model guide</a> &middot; <a href="https://huggingface.co/euler314/trackformer-1.4" target="_blank" rel="noopener noreferrer">Hugging Face</a></td></tr>
+            <tr><td><a href="https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.3" target="_blank" rel="noopener noreferrer"><strong>1.3</strong></a></td><td>5 Dec 2026</td><td>Global weather maps, ground wind and temperature, and western-Pacific typhoon routes, central pressure, fine temperature and rain; finds the storm itself; the detailed card above</td></tr>
             <tr><td><a href="https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.2" target="_blank" rel="noopener noreferrer">1.2</a></td><td>29 Sep 2026</td><td>Western-Pacific pressure field + moving storm core, 50-member input-perturbation mean. <a href="https://github.com/yu314-coder/typhoon-predict/blob/main/models/trackformer_1_2_field/RELEASE_1_2.md" target="_blank" rel="noopener noreferrer">Release page</a> &middot; <a href="https://huggingface.co/euler314/trackformer-1.2/resolve/main/paper/trackformer.pdf" target="_blank" rel="noopener noreferrer">paper (PDF)</a> &middot; <a href="https://huggingface.co/euler314/trackformer-1.2" target="_blank" rel="noopener noreferrer">Hugging Face</a></td></tr>
             <tr><td><a href="https://github.com/yu314-coder/typhoon-predict/releases/tag/trackformer-1.1" target="_blank" rel="noopener noreferrer">1.1</a></td><td>20 Aug 2026</td><td>Causal route through a western-Pacific steering ensemble, with intensity and structure heads (RMW, 34/50/64&nbsp;kt radii). <a href="https://huggingface.co/euler314/trackformer-1.1" target="_blank" rel="noopener noreferrer">Hugging Face</a></td></tr>
             <tr><td>1.0</td><td>16 Jul 2026</td><td>The field-free historical family, first live on this site on 16&nbsp;July and renamed 1.0 on 8&nbsp;August, when the project moved to release names; never a tagged release. Its five-seed int8 ensemble ran in the browser and sampled routes from its own 40-dimensional forecast-error covariance, tying into my <a href="projects.html#tab-gencov">random-matrix covariance</a> work</td></tr>
