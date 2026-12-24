@@ -2776,8 +2776,8 @@
   // With one fixed label that read as an invitation to press -- and pressing it
   // HID a forecast that had just drawn itself, which looks exactly like the
   // forecast never coming. The label says which way it goes now.
-  var AI_BTN_OFF = "\u{1F9EA} Overlay my AI model (TrackFormer 1.3)";
-  var AI_BTN_ON  = "\u{1F9EA} Hide the AI overlay (TrackFormer 1.3)";
+  var AI_BTN_OFF = "\u{1F9EA} Overlay my AI model (TrackFormer)";
+  var AI_BTN_ON  = "\u{1F9EA} Hide the AI overlay (TrackFormer)";
   // Trackformer 1.2 shows without a click, in both modes (user, 2026-10-29: "auto run and show all loaded
   // typhoon forecasts of 1.2 and officials"). Turning it off with its button is remembered; on again, too.
   // Only runs computed upstream are drawn (no model is downloaded), so this costs a visitor two small requests.
@@ -2795,7 +2795,7 @@
   function aiPmod(a, n) { return ((a % n) + n) % n; }     // Python-style positive modulo
 
   /* --- Which model is on the map ----------------------------------------------
-     The overlay is TrackFormer 1.3 where the Weather Lab has a run, and falls back
+     The overlay is TrackFormer (1.4 live, 1.3 for past storms) where the Weather Lab has a run, and falls back
      to Trackformer 1.1 where it does not -- and the only place that said which was
      a paragraph under the map, hidden altogether on a phone. A badge on the map
      names the model actually drawn, per mode; the buttons and the point hovers use
@@ -2804,14 +2804,14 @@
     if (!fc) return null;
     if (fc.trackSource === "trackformer12") {
       var r = fc.tf12 || {};
-      return { name: "TrackFormer 1.3", cls: "v12", detail: [
+      return { name: tfName(r), cls: "v12", detail: [
         r.members > 1 ? "mean of " + r.members + " members" : "single run",
         r.issue_time_utc ? "issued " + tf12Hhmm(r.issue_time_utc) : null].filter(Boolean).join(" \u00b7 ") };
     }
     if (fc.trackSource === "trackformer11") {
       var q = fc.tf11 || {};
       return { name: "Trackformer 1.1", cls: "v11", detail: [
-        "fallback \u2014 no 1.3 run here",
+        "fallback \u2014 no newer run here",
         q.issue_time_utc ? "issued " + tf12Hhmm(q.issue_time_utc) : null].filter(Boolean).join(" \u00b7 ") };
     }
     return { name: "Trackformer 1.0", cls: "v10", detail: "historical model, in your browser" };
@@ -2891,7 +2891,7 @@
         cell.title = "+" + c.lead + " h: " + (c.kt != null ? (c.fromPres
             ? c.name + " \u2014 " + Math.round(c.kt) + " kt one-minute"
               + (c.kt10 != null ? ", " + Math.round(c.kt10) + " kt 10-minute" : "")
-              + " (computed from 1.3's forecast central pressure, not forecast separately)"
+              + " (computed from the forecast central pressure, not forecast separately)"
             : Math.round(c.kt) + " kt \u2014 " + c.name)
           : "no wind forecast at this lead");
         row.appendChild(cell);
@@ -3091,26 +3091,54 @@
   function tfLiveFor(tcId) {
     return (tfLiveAll && tfLiveAll.storms && tfLiveAll.storms[tcId]) || null;
   }
-  /* --- TrackFormer 1.3, read straight from the Trackformer Weather Lab -------------
-     1.3 does not run here. typhoon-predict runs it in GitHub Actions -- the historical
+  /* --- TrackFormer, read straight from the Trackformer Weather Lab -----------------
+     Live forecasts are TrackFormer 1.4's, and so are the saved forecasts of storms since
+     January 2024 (every ocean, 00 UTC); older storms have 1.3's. Neither runs here. typhoon-predict runs it in GitHub Actions -- the historical
      backfill and a live job every six hours -- and the Weather Lab serves every saved
      forecast through a public, read-only, CORS-enabled API (documented at
      /history-api). The overlay calls that API from your browser, so it always shows
      what the Lab has published right now, with nothing mirrored into this site:
 
-       /api/history/v2/storms/{id}      a storm's saved issues: id, time, members, kind
+       /api/history/v2/catalog?season=YYYY&model=1.4   1.4's saved issues of a season, storm by storm
+       /api/history/v2/storms/{id}      a storm's saved 1.3 issues: id, time, members, kind
        /api/history/v2/forecasts/{id}   one forecast: route, central pressure, and the wind and category computed from it
-       /api/history/v2/live            the storms JMA lists now, with their latest run
+       /api/history/v2/live            the storms of now in every ocean, with their latest run
        /api/benchmarks/v2/released      the 2024-2026 benchmark, per-lead track error
 
      Following the API's own contract: a forecast starts at its recorded issue
      location and is never re-anchored to a later fix; route points are matched by
      lead, never by array offset; members, kind and issue time are kept and shown;
-     a missing wind is null, never zero. Every forecast is checked against the
-     released checkpoint, so a different model can never be drawn under this name. */
+     a missing wind is null, never zero. Every file names its model and checkpoint; the
+     two must belong together (TF_MODELS), and the forecast is drawn under that name. */
   var TF12_API = "https://trackformer-weather-lab.euler-yu.workers.dev";
-  // TrackFormer 1.3 is served only here: the earlier chatgpt.site host has no /v2/ files, so there is no second host to ask.
+  // Served only here: the earlier chatgpt.site host has no /v2/ files, so there is no second host to ask.
   var TF12_CHECKPOINT = "d73b9d82e2fb8eee160e15e4520dd449a54b11749312d069c6090f56e9a6b3b6";
+  var TF_MODELS = { "TrackFormer 1.3": TF12_CHECKPOINT,
+                    "TrackFormer 1.4": "dbc2fb7d67d32123ff6cf7660657bdf497fe676999cf2020a82b2e6d0480d0ac" };
+  function tfIs14(run) { return !!run && run.model === "TrackFormer 1.4"; }
+  function tfName(run) { return (run && run.model) || "TrackFormer 1.3"; }
+  // The browser's kept copy of a storm belongs to the model that forecast it.
+  function tfStoreCk(sid) { return TF_MODELS[Number(String(sid).slice(0, 4)) >= TF14_FROM ? "TrackFormer 1.4" : "TrackFormer 1.3"]; }
+  // 1.4's saved issues of a storm, or null: one file a season (~8 KB on the wire), asked for once.
+  var TF14_FROM = 2024, tf14Cat = {}, tf14CatAt = {};
+  function tf14Issues(sid, ids, fresh) {
+    var y = Number(String(sid).slice(0, 4));
+    if (!(y >= TF14_FROM)) return Promise.resolve(null);
+    if (!tf14Cat[y] || (fresh && Date.now() - tf14CatAt[y] > TF12_STALE_MS)) {
+      tf14CatAt[y] = Date.now();
+      tf14Cat[y] = tf12Get("/api/history/v2/catalog?season=" + y + "&model=1.4", fresh)
+        .catch(function (e) { delete tf14Cat[y]; throw e; });
+    }
+    return tf14Cat[y].then(function (c) {
+      if (!c || c.checkpoint_sha256 !== TF_MODELS["TrackFormer 1.4"]) return null;
+      var st = (c.storms || []).filter(function (x) { return x.id === sid || ids.indexOf(x.id) >= 0; })[0];
+      return st && st.issues && st.issues.length ? st.issues : null;
+    });
+  }
+  // 1.4's mean track error at each lead: 374 forecasts of 57 western-Pacific storms from July 2025 to
+  // November 2026, every forecast counted once (the test shown on trackformer.html).
+  var TF14_BENCH = { starts: 374, km: [40.9, 62.1, 78.6, 92.7, 110.7, 134.4, 152.6, 173.1, 197.1, 227.0,
+                                       246.3, 276.7, 305.7, 352.7, 379.0, 412.8, 447.9, 504.2, 531.5, 585.4] };
   var TF12_LEADS = [6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66, 72, 78, 84, 90, 96, 102, 108, 114, 120];
   var tf12Err = null;                       // the last time the service did not answer
   // fresh: a re-check for something that may have changed (a storm's growing issue
@@ -3124,7 +3152,7 @@
       return fetch(host + path, opt).then(function (r) {
         if (r.status === 404) return null;        // a real "no data" answer
         if (!r.ok) {
-          var e = new Error("the TrackFormer 1.3 data service answered " + r.status);
+          var e = new Error("the TrackFormer data service answered " + r.status);
           e.retry = r.status === 429 || r.status >= 500;
           throw e;
         }
@@ -3171,7 +3199,10 @@
     if (tf12IssuesLoading[sid]) return tf12IssuesLoading[sid];
     tf12IssuesLoading[sid] = tf12LabIds(sid)
       .then(function (ids) {
-        return Promise.all(ids.map(function (id) { return tf12Get("/api/history/v2/storms/" + encodeURIComponent(id), fresh); }));
+        return tf14Issues(sid, ids, fresh).then(function (i14) {      // one storm, one model: 1.3 only where 1.4 has nothing
+          return i14 ? [{ issues: i14 }]
+            : Promise.all(ids.map(function (id) { return tf12Get("/api/history/v2/storms/" + encodeURIComponent(id), fresh); }));
+        });
       })
       .then(function (js) {
         var seen = {}, list = [];
@@ -3180,7 +3211,7 @@
             if (seen[i.id]) return;
             seen[i.id] = true;
             list.push({ id: i.id, issue_time_utc: i.issue_time_utc, members: i.members || 1,
-                        kind: i.kind, src: "trackformer12" });
+                        kind: i.kind, src: "trackformer12", model: /^v14-/.test(i.id) ? "TrackFormer 1.4" : "TrackFormer 1.3" });
           });
         });
         list.sort(function (a, b) { return Date.parse(a.issue_time_utc) - Date.parse(b.issue_time_utc); });
@@ -3206,25 +3237,36 @@
     }
     return tfCat(p ? p.vmax : null);
   }
+  // A live 1.4 file carries pressure only. Its saved files give wind and category with the relation below
+  // (wind_availability there), so a live run gets the same numbers its saved copy will have.
+  function tf14Wind(p) {
+    if (p.pressure_hpa == null || !isFinite(p.pressure_hpa)) return p;
+    var w = 2.5214 * Math.pow(Math.max(1020 - p.pressure_hpa, 1), 0.86);
+    return { wind_1min_kt: w, wind_kt: 10.6326 * Math.pow(Math.max(1010 - p.pressure_hpa, 1), 0.4911),
+             category: w < 34 ? "TD" : w < 64 ? "TS" : w < 83 ? "C1" : w < 96 ? "C2" : w < 113 ? "C3" : w < 137 ? "C4" : "C5" };
+  }
   function tf12RunFrom(fc) {
-    if (!fc || fc.model !== "TrackFormer 1.3" || fc.checkpoint_sha256 !== TF12_CHECKPOINT) return false;
+    if (!fc || !TF_MODELS[fc.model] || fc.checkpoint_sha256 !== TF_MODELS[fc.model]) return false;
     var by = {};
     (fc.route || []).forEach(function (p) { if (p && p.lead_hours != null) by[p.lead_hours] = p; });
-    var base = by[0], run = { id: fc.id, src: "trackformer12", kind: fc.kind, members: fc.members || 1,
+    var base = by[0], run = { id: fc.id, src: "trackformer12", model: fc.model, kind: fc.kind, members: fc.members || 1,
       issue_time_utc: fc.issue_time_utc, source_note: fc.source_note || "",
       base_lat: base ? base.lat : null, base_lon: base ? base.lon : null,
       lead_hours: TF12_LEADS, lats: [], lons: [], pres_hpa: [], vmax_kt: [], w10_kt: [], cats: [], wind: null };
     var derived = !!(fc.wind_availability && fc.wind_availability.state === "derived_from_pressure");
+    var fill = !derived && tfIs14(run);
+    run.overlap = !!fc.training_overlap;
     for (var k = 0; k < TF12_LEADS.length; k++) {
       var p = by[TF12_LEADS[k]];
       if (!p || !isFinite(p.lat) || !isFinite(p.lon)) return false;
       run.lats.push(p.lat); run.lons.push(p.lon);
       run.pres_hpa.push(isFinite(p.pressure_hpa) ? p.pressure_hpa : null);
-      // 1.3 forecasts central pressure, not wind. The Lab computes the one-minute wind, its category and
+      // TrackFormer forecasts central pressure, not wind. The Lab computes the one-minute wind, its category and
       // the 10-minute wind from that pressure (wind_availability.state "derived_from_pressure"); they are
       // taken only when the file says so. vmax_kt is the one-minute wind, as everywhere else on this page;
       // the category is the Lab's own and is never worked out again here.
-      var w = p.wind_1min_kt, ok = derived && w != null && isFinite(w) && TF13_CAT_KT[p.category] != null;
+      if (fill) p = tf14Wind(p);
+      var w = p.wind_1min_kt, ok = (derived || fill) && w != null && isFinite(w) && TF13_CAT_KT[p.category] != null;
       run.vmax_kt.push(ok ? w : null);
       run.cats.push(ok ? p.category : null);
       run.w10_kt.push(ok && p.wind_kt != null && isFinite(p.wind_kt) ? p.wind_kt : null);
@@ -3274,17 +3316,18 @@
   // three-week storm; a full store drops the oldest. Only what the Lab sent is kept,
   // not this page's score of it, so a storm whose best track grows is rescored.
   var TF12_STORE = "tt-tf12:", TF12_STORE_KEEP = 24, tf12SaveTimer = {};
-  var TF12_RUN_KEYS = ["id", "src", "kind", "members", "issue_time_utc", "source_note",
-                       "base_lat", "base_lon", "lats", "lons", "pres_hpa", "vmax_kt", "w10_kt", "cats", "wind"];
+  var TF12_RUN_KEYS = ["id", "src", "model", "kind", "members", "issue_time_utc", "source_note",
+                       "base_lat", "base_lon", "lats", "lons", "pres_hpa", "vmax_kt", "w10_kt", "cats", "wind", "overlap"];
   function tf12Store(fn) { try { return fn(window.localStorage); } catch (e) { return null; } }
   function tf12Hydrate(sid) {
     var b = tf12Store(function (ls) { return JSON.parse(ls.getItem(TF12_STORE + sid) || "null"); });
-    if (!b || b.ck !== TF12_CHECKPOINT || !b.issues || !b.issues.length) return false;
+    if (!b || b.ck !== tfStoreCk(sid) || !b.issues || !b.issues.length) return false;
     tf12Issues[sid] = b.issues;
     tf12IssuesAt[sid] = b.at || 0;
     Object.keys(b.runs || {}).forEach(function (id) {
       if (tf12Runs[id] !== undefined) return;
       var r = b.runs[id];
+      r.model = r.model || "TrackFormer 1.3";                 // kept before the name was
       if (!r.vmax_kt || !r.cats) return;  // saved before the Lab added wind and category: fetch it again
       r.lead_hours = TF12_LEADS;
       tf12Runs[id] = r;
@@ -3316,7 +3359,7 @@
       TF12_RUN_KEYS.forEach(function (k) { keep[k] = r[k]; });
       runs[i.id] = keep; runsAt[i.id] = tf12RunsAt[i.id] || 0;
     });
-    var json = JSON.stringify({ ck: TF12_CHECKPOINT, at: tf12IssuesAt[sid] || 0, issues: issues, runs: runs, runsAt: runsAt });
+    var json = JSON.stringify({ ck: tfStoreCk(sid), at: tf12IssuesAt[sid] || 0, issues: issues, runs: runs, runsAt: runsAt });
     tf12Store(function (ls) {
       var idx = JSON.parse(ls.getItem(TF12_STORE + "index") || "[]").filter(function (x) { return x !== sid; });
       idx.unshift(sid);
@@ -3358,7 +3401,8 @@
     return tf12Bench ? Promise.resolve(tf12Bench) : tf12BenchLoading;
   }
   function tf12Band(fc) {
-    if (tf12Bench && tf12Bench.km) tfTf11Cone(fc, { cone_km: tf12Bench.km });
+    var b = tfIs14(fc.tf12) ? TF14_BENCH : tf12Bench;
+    if (b && b.km) tfTf11Cone(fc, { cone_km: b.km });
   }
   function tf12Hhmm(iso) { return String(iso).slice(0, 16).replace("T", " ") + "Z"; }
 
@@ -3403,34 +3447,34 @@
   // Trackformer1.1's newer run is the better thing to show.
   var TF12_LIVE_MAX_AGE_H = 12;
   var tf12Live = {}, tf12LiveAt = {}, tf12LiveLoading = {}, tf12LiveErr = {};
+  // The live list has the American centre's numbers (31W), this page JMA's (TC2639). The same storm is the one with
+  // the same id or name; failing that, the nearest one within 500 km whose name is not that of another JMA storm.
+  function tfLiveMatch(storms, tcId) {
+    var key = function (n) { return String(n || "").toLowerCase().replace(/[^a-z]/g, ""); };
+    var d = jmaCache[tcId], a = d && d.points && d.points[0], name = key(d && d.name && d.name.en), best = null, near = 500;
+    var others = jmaList.filter(function (o) { return o.tcId !== tcId; }).map(function (o) { return key(o.name && o.name.en); });
+    storms = storms.filter(function (s) { return s.forecast_id; });
+    var same = storms.filter(function (s) { return s.id === tcId || (name && key(s.name) === name); })[0];
+    if (same || !a) return same || null;
+    storms.forEach(function (s) {
+      if (!s.analysis || others.indexOf(key(s.name)) >= 0) return;
+      var m = tfMotionKm(a.lat, a.lon, s.analysis.lat, s.analysis.lon), km = Math.sqrt(m[0] * m[0] + m[1] * m[1]);
+      if (km < near) { near = km; best = s; }
+    });
+    return best;
+  }
   function tf12LiveLoad(tcId) {
     if (!tcId) return Promise.resolve(null);
     if (tf12Live[tcId] !== undefined && (Date.now() - (tf12LiveAt[tcId] || 0)) < TF_LIVE_TTL_MS) {
       return Promise.resolve(tf12Live[tcId]);
     }
     if (tf12LiveLoading[tcId]) return tf12LiveLoading[tcId];
-    // The storm's own issue list says which run is newest and whether a 50-member
-    // mean exists at that time; /live is the fallback when that list is missing.
-    tf12LiveLoading[tcId] = Promise.all([
-        tf12Get("/api/history/v2/live").catch(function (e) { tf12Err = e; return null; }),
-        tf12Get("/api/history/v2/storms/" + encodeURIComponent(tcId)).catch(function (e) { tf12Err = e; return false; })])
-      .then(function (r) {
-        var live = r[0], st = r[1];
-        // Both requests failed: the service is down or refusing, which is not the
-        // same as "no run" and the status line says which.
-        tf12LiveErr[tcId] = (!live && st === false) ? (tf12Err || new Error("no answer")) : null;
-        var cands = ((st && st.issues) || []).filter(function (i) { return /^live/.test(i.kind || ""); });
-        if (!cands.length && live && live.storms) {
-          live.storms.forEach(function (s) {
-            if (s.id === tcId && s.forecast_id) cands.push({ id: s.forecast_id, issue_time_utc: s.issue_time_utc, members: 1 });
-          });
-        }
-        if (!cands.length) return null;
-        cands.sort(function (a, b) {
-          return (Date.parse(b.issue_time_utc) - Date.parse(a.issue_time_utc)) || ((b.members || 1) - (a.members || 1));
-        });
-        return tf12EnsureRun(cands[0]);
-      })
+    tf12LiveLoading[tcId] = tf12Get("/api/history/v2/live")
+      .then(function (live) {
+        tf12LiveErr[tcId] = null;
+        var s = tfLiveMatch((live && live.storms) || [], tcId);
+        return s ? tf12EnsureRun({ id: s.forecast_id }) : null;
+      }, function (e) { tf12Err = tf12LiveErr[tcId] = e; return null; })     // the service is down, which is not "no run"
       .then(function (run) {
         tf12Live[tcId] = run || null; tf12LiveAt[tcId] = Date.now(); delete tf12LiveLoading[tcId];
         return tf12Live[tcId];
@@ -3466,20 +3510,29 @@
       : " Wind and category are computed from the forecast central pressure (relations fitted to 1980–2019"
         + " best-track records); they are not forecast separately.";
   }
-  function tf12BandNote() {
+  function tf12BandNote(run) {
+    if (tfIs14(run)) return " The shaded band is 1.4's mean track error at each lead, over the " + TF14_BENCH.starts
+      + " forecasts of its test since July 2025 \u2014 how far off it typically is, not a spread of this run.";
     return tf12Bench ? " The shaded band is 1.3's published mean track error at each lead, over the "
       + Number(tf12Bench.starts || 567).toLocaleString() + " forecasts of its 2024–2026 benchmark — how far off it"
       + " typically is, not a spread of this run." : "";
   }
+  function tf14Note(run) {
+    return " It starts from the weather analyses up to the issue time and the storm's reported position and central"
+      + " pressure; no forecast of another model is an input. It gives a position and a pressure every 24 h, and the"
+      + " six-hour points between are filled in." + tf12WindNote(run) + " It has no wind-radius output, so no rings are drawn.";
+  }
   // Plain text: aiSetStatus assigns to textContent.
   function tfPrecomputed12Status(run, storm, d) {
     var age = Math.round(tf12LiveAge(run, d));
-    var when = age > 0 ? " (" + age + " h before the JMA analysis on screen; 1.3 runs every six hours)" : "";
+    var when = age > 0 ? " (" + age + " h before the JMA analysis on screen; it runs every six hours)" : "";
     var members = run.members > 1 ? ", the mean of " + run.members + " input-perturbed members" : ", a single run";
+    if (tfIs14(run)) return "🧪 " + storm + " — MODEL: TrackFormer 1.4, issued " + tf12Hhmm(run.issue_time_utc) + when + members + "."
+      + tf14Note(run) + tf12BandNote(run) + " Read live from the Trackformer Weather Lab. Experimental, not an official forecast.";
     return "🧪 " + storm + " — MODEL: TrackFormer 1.3, issued " + tf12Hhmm(run.issue_time_utc) + when + members
       + ". The model is not given the storm's position or any forecast track: it forecasts the weather maps"
       + " from analyses up to the issue time, and the route follows the low it finds itself." + tf12WindNote(run)
-      + " 1.3 has no wind-radius output, so no rings are drawn." + tf12BandNote()
+      + " 1.3 has no wind-radius output, so no rings are drawn." + tf12BandNote(run)
       + " Read live from the Trackformer Weather Lab. Experimental, not an official forecast.";
   }
   function tfPrecomputedFc(pre, baseW) {
@@ -3591,11 +3644,11 @@
         var name = (d.name && d.name.en) || "This storm", stale12 = tf12Live[d.tcId];
         aiRemoveTraces();
         aiSetStatus("🧪 " + name + " — " + (stale12
-            ? "TrackFormer 1.3's latest run is from " + tf12Hhmm(stale12.issue_time_utc) + ", too old for the issue on screen."
-            : tf12LiveErr[d.tcId] ? "TrackFormer 1.3's data service did not answer ("
+            ? "TrackFormer's latest run is from " + tf12Hhmm(stale12.issue_time_utc) + ", too old for the issue on screen."
+            : tf12LiveErr[d.tcId] ? "TrackFormer's data service did not answer ("
               + (tf12LiveErr[d.tcId].message || tf12LiveErr[d.tcId]) + ")."
-            : "no TrackFormer 1.3 run for it yet.")
-          + " 1.3 runs every six hours upstream, and the next run picks it up. Nothing else is drawn in its place.", "err");
+            : "no TrackFormer run for it yet.")
+          + " It runs every six hours upstream, and the next run picks it up. Nothing else is drawn in its place.", "err");
         return null;
       })
       .then(function () {})
@@ -4072,7 +4125,7 @@
   // button promise a model and then explain in a line at the foot of the page.
   // The index is 47 KB and already fetched for the overlay, so this costs
   // nothing; before it arrives the button keeps its neutral label.
-  var HINDCAST_LABEL = "🧪 Run my AI model (TrackFormer 1.3)";
+  var HINDCAST_LABEL = "🧪 Run my AI model (TrackFormer)";      // with the version once the storm's list is here
   var HINDCAST_LABEL_11 = "🧪 Run my AI model (Trackformer 1.1)";
   var hindcastOffLabel = null;      // what the button says when the overlay is off, for this storm
   // While the overlay is up, the button and the badge name the model actually drawn.
@@ -4103,20 +4156,20 @@
       var span11 = h11 ? "Trackformer1.1 runs " + String(h11.first_issue_utc).slice(0, 10) + " to "
         + String(h11.last_issue_utc).slice(0, 10) + " (" + h11.runs + " initialisations)" : "";
       b.classList.toggle("tt-ai-btn--none", !i12 && !h11);
-      var label = i12 ? HINDCAST_LABEL : (h11 ? HINDCAST_LABEL_11 : HINDCAST_LABEL + " — no run yet");
+      var label = i12 ? HINDCAST_LABEL.replace("TrackFormer", tfName(i12[0])) : (h11 ? HINDCAST_LABEL_11 : HINDCAST_LABEL + " — no run yet");
       hindcastOffLabel = label;
       if (i12) {
         if (hindcastTraceCount === 0) b.textContent = label;
-        b.title = "TrackFormer 1.3 runs " + String(i12[0].issue_time_utc).slice(0, 10) + " to "
+        b.title = tfName(i12[0]) + " runs " + String(i12[0].issue_time_utc).slice(0, 10) + " to "
           + String(i12[i12.length - 1].issue_time_utc).slice(0, 10) + " (" + i12.length + " initialisations)"
-          + (h11 ? "; " + span11 + " fill in where 1.3 has none (before 1996 only)" : "");
+          + (h11 ? "; " + span11 + " fill in where it has none (before 1996 only)" : "");
       } else if (h11) {
         if (hindcastTraceCount === 0) b.textContent = label;
-        b.title = (tf12Err ? "TrackFormer 1.3's data service did not answer. " : "No TrackFormer 1.3 run for this storm. ")
+        b.title = (tf12Err ? "TrackFormer's data service did not answer. " : "No TrackFormer run for this storm. ")
           + span11;
       } else {
         if (hindcastTraceCount === 0) b.textContent = label;
-        b.title = (tf12Err ? "TrackFormer 1.3's data service did not answer." : "No TrackFormer 1.3 run for this storm yet.")
+        b.title = (tf12Err ? "TrackFormer's data service did not answer." : "No TrackFormer run for this storm yet.")
           + " Click for the detail.";
       }
     });
@@ -4321,7 +4374,7 @@
     }
     return out;
   }
-  function tfModelName(run) { return run && run.src === "trackformer12" ? "TrackFormer 1.3" : "Trackformer1.1"; }
+  function tfModelName(run) { return run && run.src === "trackformer12" ? tfName(run) : "Trackformer1.1"; }
   // Fetch the rest of this storm's 1.3 forecasts behind the first one, in the order
   // playback reaches them: forward from the playhead, then from the storm's start,
   // where play begins again. Six at a time over the one connection: a forecast is
@@ -4402,18 +4455,18 @@
     var h11 = tfOldStorm() && tfRT.tf11 && tfRT.tf11.hindcasts && currentSid && tfRT.tf11.hindcasts[currentSid];
     if (i12 || h11) {
       return "🧪 " + name + " — no AI run covers this point in the storm."
-        + (i12 ? " TrackFormer 1.3's " + i12.length + " initialisations span " + tf12Hhmm(i12[0].issue_time_utc)
+        + (i12 ? " " + tfName(i12[0]) + "'s " + i12.length + " initialisations span " + tf12Hhmm(i12[0].issue_time_utc)
                  + " to " + tf12Hhmm(i12[i12.length - 1].issue_time_utc) + "." : "")
         + (h11 ? " Trackformer1.1's span " + tf12Hhmm(h11.first_issue_utc) + " to " + tf12Hhmm(h11.last_issue_utc) + "." : "")
         + " Scrub inside a window. Nothing else is drawn here rather than substituting a different model.";
     }
     if (tfOldStorm()) {
-      return "🧪 " + name + " — " + (tf12Err ? "TrackFormer 1.3's data service did not answer. " : "no TrackFormer 1.3 run for this storm. ")
+      return "🧪 " + name + " — " + (tf12Err ? "TrackFormer's data service did not answer. " : "no TrackFormer run for this storm. ")
         + tfTf11Unavailable().replace(/^🧪 [^—]*— /, "");
     }
     return tf12Issues[currentSid] === undefined && tf12Err
-      ? "🧪 " + name + " — TrackFormer 1.3's data service did not answer (" + (tf12Err.message || tf12Err) + ")."
-      : "🧪 " + name + " — no TrackFormer 1.3 run for this storm: its history covers western-Pacific storms of"
+      ? "🧪 " + name + " — TrackFormer's data service did not answer (" + (tf12Err.message || tf12Err) + ")."
+      : "🧪 " + name + " — no TrackFormer run for this storm: its history covers western-Pacific storms of"
         + " tropical-storm strength or more from 1980. Nothing else is drawn rather than substituting a different model.";
   }
   // Trackformer1.1's own 90% member radius, laid perpendicular to the local heading.
@@ -4533,12 +4586,16 @@
         : " This storm predates the years 1.3 was trained on (1980–2019).";
       var score12 = q.track_mae_km != null
         ? " On this case it lands " + Math.round(q.track_mae_km) + " km mean from the real track." : "";
+      if (tfIs14(q)) return "🧪 " + storm + " — MODEL: TrackFormer 1.4, issued " + tf12Hhmm(q.issue_time_utc) + "." + kindNote
+        + tf14Note(q) + " White is what actually happened." + score12 + tf12BandNote(q) + (q.overlap
+          ? " This date falls in the period 1.4 was trained on (to June 2025), so this is a fit, not a test."
+          : " This date comes after everything 1.4 was trained on.") + " Read live from the Trackformer Weather Lab. Experimental, not an official forecast.";
       return "🧪 " + storm + " — MODEL: TrackFormer 1.3, issued " + tf12Hhmm(q.issue_time_utc) + ". The model is"
         + " not given the storm's position: it forecasts the weather maps from analyses up to the issue time only,"
         + " and the route follows the low it finds itself, drawn from the recorded position at the issue time."
         + " Central pressure comes from its pressure-change step, started from the agency's central pressure." + kindNote + tf12WindNote(q)
         + " 1.3 has no wind-radius output, so no rings are drawn. White is what actually happened." + score12
-        + tf12BandNote() + sample + " Read live from the Trackformer Weather Lab. Experimental, not an official forecast.";
+        + tf12BandNote(q) + sample + " Read live from the Trackformer Weather Lab. Experimental, not an official forecast.";
     }
     if (fc && fc.trackSource === "trackformer11") {
       var r = fc.tf11 || {}, score = "";
@@ -5367,11 +5424,11 @@
     // because a number with no source on it is worse than a dash.
     var pre12 = tfLive12For(d.tcId, d);
     var pre = pre12;
-    var preName = "TrackFormer 1.3";
+    var preName = (pre && pre.model) || "TrackFormer", preTag = preName.replace("TrackFormer ", "TF");
     var vm = (pre && (pre.w10_kt || pre.vmax_kt)) || null;   // JMA's boxes are 10-minute wind
     var vp = (pre && pre.pres_hpa) || null;
-    var tf11tag = ' <small class="tt-tf11-src">TF1.3</small>';
-    var tf11wind = ' <small class="tt-tf11-src">TF1.3 · from pressure</small>';
+    var tf11tag = ' <small class="tt-tf11-src">' + preTag + '</small>';
+    var tf11wind = ' <small class="tt-tf11-src">' + preTag + ' · from pressure</small>';
     var catFull = CAT_NAME[a.catEn] || a.catEn || "Tropical cyclone";
     var badge = catFull + (a.intensity ? " · " + a.intensity : "") + (a.scale ? " · " + a.scale : "");
     var move = (a.course || "") + (a.speedKt != null ? " " + a.speedKt + " kt" : "");

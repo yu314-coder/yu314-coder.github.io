@@ -46,7 +46,7 @@ hourly positions instead of IBTrACS's 3-hourly ones, so Gaemi 2024's loop off Hu
 **Official forecasts (CWA, JMA, JTWC, KMA, CMA, HKO)** — as Taiwan's NCDR draws them on its
 [WATCH map](https://watch.ncdr.nat.gov.tw/watch_tracks_pro), copied here because NCDR sends no CORS header
 (`scripts/ncdr_official.py`). Live mode shows every agency's current forecast beside JMA's; the history view replays
-each agency's latest forecast under the playhead, beside TrackFormer 1.3, for storms since 2016 (CWA only in 2016).
+each agency's latest forecast under the playhead, beside TrackFormer, for storms since 2016 (CWA only in 2016).
 Each agency can be switched on and off.
 
 **Forecast (live JMA)** — JMA's 5-day forecasts fetched in the browser, the past leg enriched with Digital Typhoon
@@ -54,16 +54,22 @@ Each agency can be switched on and off.
 storm's earlier life when it formed in another basin.
 
 **AI overlay — Trackformer** ([typhoon-predict](https://github.com/yu314-coder/typhoon-predict))
-- **TrackFormer 1.3 first, read live in the visitor's browser** from the Trackformer Weather Lab API
-  (`https://trackformer-weather-lab.euler-yu.workers.dev`: `/api/history/v2/storms/{id}`,
-  `/api/history/v2/forecasts/{id}`, `/api/history/v2/live`, `/api/benchmarks/v2/released`). Nothing is mirrored into
-  this repo, and there is no second host: the earlier chatgpt.site host has no 1.3 files. Every forecast is checked
-  against the released 1.3 checkpoint's SHA. 1.3's history covers western-Pacific storms of tropical-storm strength
-  or more from 1980, at 00 UTC and, where run, 06/12/18 UTC; the latest issue up to 21 h before the playhead is the
-  one drawn. A live run is only used within 12 h of the JMA analysis on screen. The shaded band is 1.3's published
-  mean track error per lead (2024-2026 benchmark), not the spread of the run. The 1.3 files carry route, central
-  pressure, and one-minute wind, 10-minute wind and category computed from that pressure (labelled that way; the
-  category is the file's own, never recomputed); forecast files are requested with `?w=2`. No wind radii, so no rings are drawn.
+- **TrackFormer 1.4 for live storms and for storms since 2024, 1.3 for older ones, read live in the visitor's browser**
+  from the Trackformer Weather Lab API (`https://trackformer-weather-lab.euler-yu.workers.dev`, documented at
+  `/history-api`): `/api/history/v2/live`, `/api/history/v2/catalog?season=YYYY&model=1.4` (1.4's saved issues of a
+  season), `/api/history/v2/storms/{id}` (a storm's 1.3 issues), `/api/history/v2/forecasts/{id}`,
+  `/api/benchmarks/v2/released`. Nothing is mirrored into this repo, and there is no second host. Every file names its
+  model and checkpoint; the two must belong together (`TF_MODELS` in `app.js`) and the forecast is drawn under that name.
+  One storm is drawn with one model: 1.3 only where 1.4 has nothing saved for it (weak storms without a 00 UTC issue).
+  - 1.4's saved forecasts are 00 UTC issues (a few at 06/12/18 UTC); 1.3's cover western-Pacific storms of tropical-storm
+    strength or more from 1980. The latest issue up to 21 h before the playhead is the one drawn.
+  - The live list names storms with the American centre's numbers (31W), JMA with its own (TC2639): they are matched by id,
+    then name, then the nearest analysis within 500 km. A live run is only used within 12 h of the JMA analysis on screen.
+  - The shaded band is the drawn model's mean track error per lead (1.4: `TF14_BENCH` in `app.js`, its test since July 2025;
+    1.3: its published 2024-2026 benchmark), not the spread of the run.
+  - Files carry route and central pressure, and the saved ones one-minute wind, 10-minute wind and category computed from
+    that pressure (labelled that way). Live 1.4 files have pressure only; `tf14Wind` applies the same published relation.
+    Forecast files are requested with `?w=2`. No wind radii, so no rings are drawn.
   - The forecast under the playhead is fetched as soon as the storm is idle, so the button draws at once. The rest
     of the storm's runs follow in playback order, six at a time.
   - Runs a browser has fetched are kept in its localStorage (24 storms), so a storm seen before makes no Lab request.
