@@ -35,6 +35,25 @@ Each family's copyright line and the licence text are in
 | JetBrains Mono | 2020 The JetBrains Mono Project Authors |
 | Source Serif 4 | 2014 The Source Serif 4 Project Authors |
 
+### Map and weather data on trackformer.html
+
+The pictures in `assets/img/trackformer14/`, the packed fields in
+`assets/data/tf-globe/` and the routes in `assets/data/trackformer14/` were made
+from these sources; none of them is redistributed in its original form.
+
+| Source | Used for | Terms |
+|--------|----------|-------|
+| [Natural Earth](https://www.naturalearthdata.com/), 1:10m land | coastlines | public domain |
+| [ETOPO 2022](https://doi.org/10.25921/fd45-gt74), NOAA NCEI | relief of the globe | no copyright in the United States; not for navigation |
+| GFS analyses, NOAA NCEP | the weather a forecast starts from, and "what came" | open data of the US government |
+| [CMORPH](https://doi.org/10.25921/w9va-q159) satellite rain, NOAA Climate Prediction Center (Xie et al., 2017) | measured rain | open data, with this reference |
+| [IBTrACS](https://doi.org/10.25921/82ty-9e16), NOAA NCEI (Knapp et al., 2010) | the official routes of the storms | open data, with this reference |
+| ERA5, Copernicus Climate Change Service | the test scores of the global maps (half of the truth), and training; no picture | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+
+The scores contain modified Copernicus Climate Change Service information. Neither the
+European Commission nor ECMWF is responsible for any use that may be made of the
+Copernicus information or data it contains.
+
 ---
 
 ## Not bundled

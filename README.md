@@ -27,7 +27,7 @@ The research is mine. The apps, packages and this site are built with AI coding 
 | [PyPI Stats](https://yu314-coder.github.io/pypi-stats.html) | Download analytics for my packages |
 | [Store Stats](https://yu314-coder.github.io/store-stats.html) | App Store and Microsoft Store download dashboard |
 | [Typhoon Tracks](https://yu314-coder.github.io/typhoon-tracks.html) | Western Pacific typhoon explorer with the Trackformer AI overlay |
-| [Trackformer](https://yu314-coder.github.io/trackformer.html) | Model card for Trackformer 1.2, my typhoon-forecast model |
+| [TrackFormer](https://yu314-coder.github.io/trackformer.html) | TrackFormer 1.4, my weather and typhoon model: a real forecast on a globe, examples beside what happened, how it works, every test, limits, downloads |
 | [Privacy](https://yu314-coder.github.io/privacy.html) | Privacy policies for every published app |
 
 ### 🌀 Typhoon Tracks
@@ -84,17 +84,18 @@ storm's earlier life when it formed in another basin.
 - If neither model has a run for a time, nothing is drawn rather than a different model substituted. Clearly
   flagged experimental — not an operational forecast.
 
-### Trackformer
-The model card for Trackformer 1.2 (released 29 Sep 2026):
-- **Model:** 21.5 M parameters, MIT licence, western North Pacific; trained 2000–2021, validated 2022–2023, tested
-  2024–2025.
-- **Track benchmark:** 1,473 daily starts from 270 storms — mean track error **471.2 km** vs 798.4 km for 1.1.
-  Intensity is stated as no established gain.
-- **Examples:** 50-member mean forecast videos streamed from
-  [Hugging Face](https://huggingface.co/euler314/typhoon-predict) (Mangkhut, Fung-wong, Meranti, Soudelor).
-- **Also on the page:** the archive of 32,230 forecasts, how to run it, the paper (PDF + BibTeX), and the version
-  history (1.0, 16 Jul · 1.1, 20 Aug · 1.2, 29 Sep).
-- Its figures refresh live from the same Weather Lab API; the values in the markup are only the fallback.
+### TrackFormer
+The page of TrackFormer 1.4 (released 23 Dec 2026), the current version only. The planet, the maps and the graphs use no library, and all their files lie in this repository:
+- **First screen:** the forecast of 15 Oct 2026, 00 UTC, on a globe that can be turned (`assets/js/tf-globe.js`, WebGL 2; the
+  packed weather lies in `assets/data/tf-globe/20261015/`). Without WebGL or scripts, with reduced motion or a data saver, the
+  same picture stands still.
+- **What it forecasts, how it works:** the maps of one run, opened by a tap, and the method step by step on a real forecast.
+- **All 526 five-day forecasts of the test on one map**, the good ones and the bad ones (`assets/data/trackformer14/routes526.json`).
+- **Every test against NOAA GFS** and Google DeepMind's model: routes, rain, wind, pressure, temperature, with all numbers as tables.
+- **Where the pictures and numbers come from:** `scripts/trackformer14_page/` (globe, maps, routes, method) and
+  `scripts/trackformer14_figures/` (every graph of the results). Each folder has a README.
+- A changed picture needs a new name (also the packed weather, which is stored as pictures): `sw.js` first shows a returning
+  visitor the copy it already has.
 
 ### 📊 Store Stats
 - **App Store** (ManimStudio, EigenDenoise, SidecarBridge, GPS-location-app, WhisperKit):
@@ -212,7 +213,10 @@ yu314-coder.github.io/
 │   ├── appstore-tracker/data/    # App Store snapshots
 │   ├── store-tracker/            # Microsoft Store snapshots (+ the CSVs they're built from)
 │   ├── pypi-tracker/             # PyPI snapshots + the ClickHouse iframe app (Byte lives here)
-│   ├── img/                      # app icons, store badges, typhoon figures, og-image
+│   ├── data/tf-globe/            # packed weather of the globe on trackformer.html, one folder per forecast
+│   ├── data/trackformer14/       # the 526 five-day forecasts of its test
+│   ├── img/                      # app icons, store badges, og-image; trackformer14/ = pictures of trackformer.html
+│   ├── video/                    # the films on trackformer.html and about.html
 │   ├── afm/                      # Apple on-device model teardown paper
 │   └── docs/                     # research paper PDF
 ├── scripts/                      # the refresh / build scripts the workflows run
