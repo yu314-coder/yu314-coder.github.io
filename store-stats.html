@@ -51,6 +51,8 @@
     .ss-expand{font:600 .74rem/1 JetBrains Mono,monospace;padding:.45rem .8rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);cursor:pointer;flex:none}
     .ss-expand:hover,.ss-expand:focus-visible{color:#fff;border-color:var(--accent)}
     .ss-all-bar{display:flex;justify-content:flex-end;align-items:center;gap:.6rem;flex-wrap:wrap;margin:0 0 .5rem}
+    .ss-all-pick{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end}
+    @media (max-width:575.98px){.ss-all-pick,.ss-all-pick .ss-metric-sel{width:100%}.ss-all-pick .ss-metric-sel button{flex:1 1 auto;padding:.5rem .2rem;white-space:nowrap;letter-spacing:-.02em}.ss-zoom-head{flex-wrap:wrap}.ss-zoom-head .ss-all-pick{order:1}.ss-zoom-head,.ss-zoom-body{flex:none}}
     .ss-zoom{position:fixed;inset:0;z-index:2000;background:rgba(6,8,16,.94);display:flex;flex-direction:column;padding:1rem 1.25rem;overflow:auto}
     .ss-zoom-head{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
     .ss-zoom-head h3{flex:1;margin:0;font:700 1.2rem/1.2 Inter,sans-serif;color:#fff}
@@ -170,8 +172,8 @@
     <div class="ss-all" id="ss-all" style="margin-top:3rem" hidden>
       <div class="mb-3">
         <p class="eyebrow eyebrow--rule">every app &middot; both stores &middot; since the first launch</p>
-        <h3 class="ss-pane-h">All downloads, day by day</h3>
-        <p class="lead-2 mb-0">Microsoft Store installs and App Store first-time downloads added together for every app: each app is its own colour. <em>Stacked</em> lays the apps on top of each other; <em>Lines</em> draws each app as its own plain line. The upper chart is each day, the lower one the running total since the first app went on sale.</p>
+        <h3 class="ss-pane-h" id="ss-all-title">All downloads, day by day</h3>
+        <p class="lead-2 mb-0">Every app on one timeline, each in its own colour. Choose <em>Downloads</em>, <em>Impressions</em>, <em>Page views</em> or <em>Sessions</em>. <em>Stacked</em> lays the apps on top of each other; <em>Lines</em> draws each app as its own plain line. The upper chart is each day, the lower one the running total.</p>
       </div>
       <div id="ss-all-chart"></div>
     </div>
@@ -458,10 +460,32 @@
        from freshly fetched snapshots every 15 minutes while the page stays open, so an hourly
        App Store refresh shows up without a reload. */
     var ALL = { ms: null, apple: null, trend: null };
-    function allValue(r) { return r.dl_first_time != null ? r.dl_first_time : r.installs; }
-    function allRows(a) {
-      if (a.store === "apple") return appleRows(a);
-      return a.daily_rows || [];
+    /* What the chart can show. Microsoft reports downloads and page views per day; impressions
+       and sessions exist only on Apple's side. A day a store did not report is absent, not 0. */
+    var ALL_METRICS = [
+      { key: "downloads", label: "Downloads", title: "All downloads", unit: "downloads",
+        ms: function (a) { return a.daily_rows; }, msVal: function (r) { return r.installs; },
+        val: function (r) { return r.dl_first_time != null ? r.dl_first_time : r.installs; },
+        what: "Microsoft Store successful installs plus App Store first-time downloads" },
+      { key: "impressions", label: "Impressions", title: "All impressions", unit: "impressions",
+        val: function (r) { return r.impressions; },
+        what: "How often each app was shown in the App Store. Microsoft does not report impressions, so its apps are not in this view" },
+      { key: "page_views", label: "Page views", title: "All page views", unit: "page views",
+        ms: function (a) { return a.daily_view_rows; }, msVal: function (r) { return r.views; },
+        val: function (r) { return r.page_views; },
+        what: "Store-page views in the Microsoft Store and the App Store" },
+      { key: "sessions", label: "Sessions", title: "All sessions", unit: "sessions",
+        val: function (r) { return r.sessions; },
+        what: "App sessions of App Store users who share usage data with developers. Microsoft's apps are not in this view, and Apple leaves out days with too few users and apps it has no session report for" }
+    ];
+    var ALL_METRIC = "downloads";
+    function metricNow() {
+      return ALL_METRICS.filter(function (m) { return m.key === ALL_METRIC; })[0];
+    }
+    function allDays(a, m) {          // [{date, v}], only days the store reported
+      var apple = a.store === "apple", rows = apple ? appleRows(a) : (m.ms ? m.ms(a) : null);
+      return (rows || []).map(function (r) { return { date: r.date, v: apple ? m.val(r) : m.msVal(r) }; })
+        .filter(function (r) { return r.date && r.v != null; });
     }
     var STACK_COLORS = ["#4da3ff", "#3ddc97", "#ff7ab6", "#ffb02e", "#b980ff", "#35e0e8",
                         "#ff5f5f", "#d6e04a", "#ff8a3d", "#1fb5a0", "#c9d1e6", "#e254d8"];
@@ -480,16 +504,14 @@
     }
     /* Every app's days laid on one continuous calendar, first launch to newest day. A day an
        app did not report is 0 for the stack (it adds nothing), which is what a stack needs. */
-    function stackModel(apps) {
+    function stackModel(apps, metric, colors) {
       var layers = apps.map(function (a) {
         var by = {}, total = 0, first = null;
-        allRows(a).forEach(function (r) {
-          var v = r && r.date ? allValue(r) : null;
-          if (v == null) return;
-          by[r.date] = (by[r.date] || 0) + v; total += v;
+        allDays(a, metric).forEach(function (r) {
+          by[r.date] = (by[r.date] || 0) + r.v; total += r.v;
           if (!first || r.date < first) first = r.date;
         });
-        return { name: a.app + (a.store === "apple" ? " · App Store" : " · Microsoft"),
+        return { id: a.id, name: a.app + (a.store === "apple" ? " · App Store" : " · Microsoft"),
                  by: by, total: total, first: first };
       }).filter(function (l) { return l.first; })
         .sort(function (x, y) { return y.total - x.total; });
@@ -501,30 +523,39 @@
       var totD = dates.map(function () { return 0; }), totC = totD.slice();
       layers.forEach(function (l, i) {
         var c = 0;
-        l.color = STACK_COLORS[i % STACK_COLORS.length];
+        l.color = (colors && colors[l.id]) || STACK_COLORS[i % STACK_COLORS.length];
         l.d = dates.map(function (d) { return l.by[d] || 0; });
         l.c = l.d.map(function (v) { c += v; return c; });
         l.d.forEach(function (v, k) { totD[k] += v; totC[k] += l.c[k]; });
       });
-      return { dates: dates, layers: layers, totD: totD, totC: totC };
+      return { dates: dates, layers: layers, totD: totD, totC: totC, metric: metric };
     }
     var ALL_MODE = "stack";       // "stack": apps on top of each other; "lines": one plain line each
-    function modeSwitch(onChange) {
+    function picker(label, items, now, choose) {
       var sel = document.createElement("div"); sel.className = "ss-metric-sel";
-      [["stack", "Stacked"], ["lines", "Lines"]].forEach(function (m) {
+      sel.setAttribute("role", "group"); sel.setAttribute("aria-label", label);
+      items.forEach(function (m) {
         var b = document.createElement("button"); b.type = "button"; b.textContent = m[1];
-        b.className = ALL_MODE === m[0] ? "on" : "";
-        b.setAttribute("aria-pressed", ALL_MODE === m[0] ? "true" : "false");
+        b.className = now === m[0] ? "on" : "";
+        b.setAttribute("aria-pressed", now === m[0] ? "true" : "false");
         b.onclick = function () {
-          ALL_MODE = m[0];
           [].forEach.call(sel.children, function (o) {
             o.className = o === b ? "on" : ""; o.setAttribute("aria-pressed", o === b ? "true" : "false");
           });
-          onChange();
+          choose(m[0]);
         };
         sel.appendChild(b);
       });
       return sel;
+    }
+    // The two switches of the all-app chart: what is counted, and how it is drawn.
+    function allSwitches(onChange) {
+      var box = document.createElement("div"); box.className = "ss-all-pick";
+      box.appendChild(picker("What to show", ALL_METRICS.filter(function (m) { return ALL.models[m.key]; })
+        .map(function (m) { return [m.key, m.label]; }), ALL_METRIC, function (k) { ALL_METRIC = k; onChange(); }));
+      box.appendChild(picker("How to draw it", [["stack", "Stacked"], ["lines", "Lines"]], ALL_MODE,
+        function (k) { ALL_MODE = k; onChange(); }));
+      return box;
     }
     function stackedChart(M, wrap, tall) {
       var lines = ALL_MODE === "lines";
@@ -532,11 +563,11 @@
         return Math.max.apply(null, M.layers.map(function (l) { return Math.max.apply(null, l[key]); }));
       };
       var W = Math.max(320, wrap.clientWidth - 32), n = M.dates.length;
-      var pad = { l: 54, r: 16, t: 20, b: 26 }, topH = 210, gap = 34, botH = 190;
+      var pad = { l: M.totC[n - 1] >= 1e5 ? 64 : 54, r: 16, t: 20, b: 26 }, topH = 210, gap = 34, botH = 190;
       var H = pad.t + topH + gap + botH + pad.b, iw = W - pad.l - pad.r;
       var topY = pad.t, botY = pad.t + topH + gap;
       var svg = el("svg", { viewBox: "0 0 " + W + " " + H, "class": "ss-chart", role: "img",
-        "aria-label": "Downloads per day and running total, stacked by app" });
+        "aria-label": M.metric.label + " per day and running total, " + (lines ? "one line per app" : "stacked by app") });
       svg.style.height = tall ? "auto" : H + "px";
       var grid = "rgba(150,160,180,0.14)", ink = "rgba(170,180,200,0.9)";
       var bw = iw / n, X = function (i) { return pad.l + i * bw; };
@@ -552,7 +583,7 @@
           fill: "#cfd6ea" }, title));
         return function (v) { return y0 + h - v / top * h; };
       }
-      var yD = panel("downloads / day, " + (lines ? "one line per app" : "stacked by app"), topY, topH,
+      var yD = panel(M.metric.unit + " / day, " + (lines ? "one line per app" : "stacked by app"), topY, topH,
                      lines ? peak("d") : Math.max.apply(null, M.totD));
       var yC = panel("cumulative total, " + (lines ? "one line per app" : "stacked by app"), botY, botH,
                      lines ? peak("c") : M.totC[n - 1]);
@@ -575,9 +606,13 @@
       // app first reported so a later app does not drag a flat line across months before it.
       function plain(key, y) {
         M.layers.slice().reverse().forEach(function (l) {
-          var d = "", v = l[key], from = M.dates.indexOf(l.first);
+          var d = "", v = l[key], from = M.dates.indexOf(l.first), pen = false;
           for (var i = Math.max(0, from); i < n; i++) {
-            d += (d ? "L" : "M") + (X(i) + bw / 2).toFixed(2) + " " + y(v[i]).toFixed(2);
+            // a day the store did not report is a gap in the daily line, not a drop to zero
+            if (key === "d" && l.by[M.dates[i]] == null) { pen = false; continue; }
+            var at = (X(i) + bw / 2).toFixed(2) + " " + y(v[i]).toFixed(2);
+            d += pen ? "L" + at : "M" + at + "L" + at;
+            pen = true;
           }
           svg.appendChild(el("path", { d: d, fill: "none", stroke: l.color, "stroke-width": 1.5,
             "stroke-linejoin": "round", "stroke-linecap": "round" }));
@@ -611,7 +646,7 @@
         M.layers.forEach(function (l) {
           if (!l.c[i]) return;
           html += '<p><b style="background:' + l.color + '"></b>' + l.name +
-                  '<span class="n">' + fmt(l.d[i]) + " · " + fmt(l.c[i]) + '</span></p>';
+                  '<span class="n">' + (l.by[M.dates[i]] == null ? "—" : fmt(l.d[i])) + " · " + fmt(l.c[i]) + '</span></p>';
         });
         html += '<p class="h" style="margin:.2rem 0 0">All apps<span class="n">' + fmt(M.totD[i]) +
                 " · " + fmt(M.totC[i]) + '</span></p>';
@@ -638,54 +673,72 @@
       });
       return lg;
     }
+    function allNote(M) {
+      var last = M.dates[M.dates.length - 1], t = M.metric.what + ". " + M.layers.length + " apps, "
+        + M.dates[0] + " to " + last + " (" + fmt(M.totC[M.dates.length - 1]) + " " + M.metric.unit
+        + " in all). Point at a day to read each app.";
+      var through = M.metric.ms ? ALL.ms.reduce(function (m, a) {
+        return a.daily_read_through && a.daily_read_through > m ? a.daily_read_through : m; }, "") : "";
+      if (through) t += " The Microsoft half is hand-read and currently ends " + through
+        + "; days after that hold App Store numbers only until the next read.";
+      return t + (M.metric.ms ? " The App Store half refreshes" : " These numbers refresh") + " hourly, and this chart re-reads its data while the page is open.";
+    }
     function buildAll() {
       if (!ALL.ms || !ALL.apple) return;
       var host = document.getElementById("ss-all-chart"), sec = document.getElementById("ss-all");
-      var apps = ALL.ms.concat(ALL.apple);
-      var M = stackModel(apps);
-      if (!M) return;
-      var msThrough = ALL.ms.reduce(function (m, a) {
-        return a.daily_read_through && a.daily_read_through > m ? a.daily_read_through : m; }, "");
+      var apps = ALL.ms.concat(ALL.apple), colors = {}, used = 0;
+      // An app keeps its colour in every view: handed out by downloads, then to the apps without any.
+      var paintIt = function (l) { if (!colors[l.id]) colors[l.id] = STACK_COLORS[used++ % STACK_COLORS.length]; };
+      ALL.models = {};
+      ALL_METRICS.forEach(function (m) {
+        var M = stackModel(apps, m, colors);
+        if (!M) return;
+        M.layers.forEach(function (l) { paintIt(l); l.color = colors[l.id]; });
+        ALL.models[m.key] = M;
+      });
+      if (!ALL.models.downloads) return;
+      if (!ALL.models[ALL_METRIC]) ALL_METRIC = "downloads";
       var bar = document.createElement("div"); bar.className = "ss-all-bar";
       var ex = document.createElement("button"); ex.type = "button"; ex.className = "ss-expand";
       ex.textContent = "⤢ Expand"; ex.setAttribute("aria-label", "Expand chart to full screen");
-      ex.onclick = function () { openZoom("All downloads, by app", M, ex); };
-      var sw = modeSwitch(function () { ALL.paint(); });
+      ex.onclick = function () { openZoom(ex); };
+      var sw = allSwitches(function () { ALL.paint(); });
       bar.appendChild(sw); bar.appendChild(ex);
-      // the full-screen view has its own switch; bring this one back in step when it closes
+      // the full-screen view has its own switches; bring these back in step when it closes
       ALL.sync = function () {
-        var fresh = modeSwitch(function () { ALL.paint(); });
+        var fresh = allSwitches(function () { ALL.paint(); });
         bar.replaceChild(fresh, sw); sw = fresh; ALL.paint();
       };
       var wrap = document.createElement("div"); wrap.className = "ss-chartwrap";
+      var legend = document.createElement("div");
       var note = document.createElement("p"); note.className = "ss-updated";
-      note.textContent = "Microsoft Store successful installs plus App Store first-time downloads, "
-        + M.layers.length + " apps, " + M.dates[0] + " to " + M.dates[M.dates.length - 1] + " ("
-        + fmt(M.totC[M.dates.length - 1]) + " in all). Point at a day to read each app."
-        + (msThrough ? " The Microsoft half is hand-read and currently ends " + msThrough
-            + "; days after that hold App Store downloads only until the next read." : "")
-        + " The App Store half refreshes hourly, and this chart re-reads both while the page is open.";
       host.innerHTML = ""; host.appendChild(bar); host.appendChild(wrap);
-      host.appendChild(stackLegend(M)); host.appendChild(note);
+      host.appendChild(legend); host.appendChild(note);
       sec.hidden = false;
       ALL.paint = function () {
+        var M = ALL.models[ALL_METRIC];
         if (wrap.firstChild && wrap.firstChild._hide) wrap.firstChild._hide();
         wrap.innerHTML = ""; wrap.appendChild(stackedChart(M, wrap));
+        legend.innerHTML = ""; legend.appendChild(stackLegend(M));
+        note.textContent = allNote(M);
+        document.getElementById("ss-all-title").textContent = M.metric.title + ", day by day";
       };
       ALL.paint(); ALL.trend = true;
     }
     // Full-screen view. The chart is drawn for a narrower width than the screen and scaled up
     // by its viewBox, so it fills the height as well instead of staying a strip.
-    function openZoom(title, M, opener) {
+    function openZoom(opener) {
       var ov = document.createElement("div"); ov.className = "ss-zoom";
-      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", title);
+      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "All apps, day by day");
       ov.innerHTML = '<div class="ss-zoom-head"><h3></h3><button type="button" class="ss-expand">✕ Close</button></div>' +
                      '<div class="ss-zoom-body"><div class="ss-chartwrap"></div></div>';
-      ov.querySelector("h3").textContent = title;
       var wrap = ov.querySelector(".ss-chartwrap"), closeB = ov.querySelector("button");
-      closeB.parentNode.insertBefore(modeSwitch(function () { draw(); }), closeB);
-      var lg = stackLegend(M); lg.style.margin = ".7rem .2rem 0"; ov.appendChild(lg);
+      closeB.parentNode.insertBefore(allSwitches(function () { draw(); }), closeB);
+      var lg = document.createElement("div"); lg.style.margin = ".7rem .2rem 0"; ov.appendChild(lg);
       function draw() {
+        var M = ALL.models[ALL_METRIC];
+        ov.querySelector("h3").textContent = M.metric.title + ", by app";
+        lg.innerHTML = ""; lg.appendChild(stackLegend(M));
         var w = wrap.clientWidth, h = Math.max(260, window.innerHeight - 190);
         var scale = Math.max(1, Math.min(2.2, h / 480, w / 360));
         if (wrap.firstChild && wrap.firstChild._hide) wrap.firstChild._hide();
