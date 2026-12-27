@@ -294,14 +294,15 @@ def main():
     # that may never come. Measured 2026-11-24: no run between 04:00 and 12:18
     # UTC, report missing at 12:48, picked up at 14:06.
     wait = int(os.environ.get("APPSTORE_WAIT_MINUTES") or 0)
-    # Any scheduled run from 06 UTC on may wait: on 2026-11-26 GitHub dropped
-    # every slot from 12 to 16 UTC, so the last run of the morning (11:12) has
-    # to be the one that holds on until Apple publishes.
-    if not 6 <= dt.datetime.now(dt.timezone.utc).hour < 17:
-        wait = 0
+    # Any run may wait, at any hour, for the newest day Apple should have posted
+    # by now. Before 06 UTC that is still the day before yesterday: on
+    # 2026-12-26 the report for the 25th was missing at 21:46 UTC, long after
+    # the old 06-17 window, and nothing was left waiting for it. When the report
+    # is already out this costs one request.
     if wait > 0:
         deadline = time.time() + wait * 60
-        newest = today - dt.timedelta(days=1)
+        early = dt.datetime.now(dt.timezone.utc).hour < 6
+        newest = today - dt.timedelta(days=2 if early else 1)
         while True:
             try:
                 got = report_for(newest, bearer, c["APPSTORE_VENDOR_NUMBER"])

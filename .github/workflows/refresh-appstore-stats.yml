@@ -38,6 +38,9 @@ on:
     # And a guaranteed-ish slot every 3 hours, so a day GitHub drops the
     # others still gets picked up within a few hours. A run at 15-23 UTC waits
     # for Apple's analytics report (impressions/page views) the same way.
+    # Since 2026-12-27 runs started by another workflow wait too: when one run
+    # gives up, the queued one takes over, however late Apple is. Only a run
+    # started by hand never waits.
     - cron: "53 */3 * * *"
 
   # Cron alone does not work on this repo. Measured over 48 hours, GitHub
@@ -87,6 +90,12 @@ jobs:
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The newest main, not the commit that was newest when this run was
+          # QUEUED. A run can sit behind a waiting one for hours; with the old
+          # commit every push conflicted and the fresh numbers were thrown away
+          # (2026-12-26, 20:47 UTC).
+          ref: main
 
       - name: Note the job start (waiting steps must leave time to commit)
         run: echo "APPSTORE_JOB_START=$(date +%s)" >> "$GITHUB_ENV"
@@ -101,7 +110,7 @@ jobs:
           APPSTORE_PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
           APPSTORE_VENDOR_NUMBER: ${{ secrets.APPSTORE_VENDOR_NUMBER }}
           APPSTORE_BACKFILL_DAYS: ${{ inputs.backfill_days }}
-          APPSTORE_WAIT_MINUTES: ${{ github.event_name == 'schedule' && '330' || '' }}
+          APPSTORE_WAIT_MINUTES: ${{ github.event_name != 'workflow_dispatch' && '330' || '' }}
         run: python3 scripts/refresh_appstore_stats.py
 
       # Impressions and page views come from a different API than units — the
@@ -120,7 +129,7 @@ jobs:
           APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
           APPSTORE_PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
           APPSTORE_VENDOR_NUMBER: ${{ secrets.APPSTORE_VENDOR_NUMBER }}
-          APPSTORE_ANALYTICS_WAIT_MINUTES: ${{ github.event_name == 'schedule' && '120' || '' }}
+          APPSTORE_ANALYTICS_WAIT_MINUTES: ${{ github.event_name != 'workflow_dispatch' && '120' || '' }}
           APPSTORE_ANALYTICS_WAIT_FOR: downloads
         run: python3 scripts/refresh_appstore_analytics.py
 
@@ -214,7 +223,7 @@ jobs:
       # Second pass: impressions and page views come out hours after downloads.
       # The downloads are already committed above, so waiting here costs nothing.
       - name: Wait for impressions and page views
-        if: github.event_name == 'schedule'
+        if: github.event_name != 'workflow_dispatch'
         continue-on-error: true
         env:
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
@@ -225,7 +234,7 @@ jobs:
         run: python3 scripts/refresh_appstore_analytics.py
 
       - name: Commit impressions if changed
-        if: github.event_name == 'schedule'
+        if: github.event_name != 'workflow_dispatch'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

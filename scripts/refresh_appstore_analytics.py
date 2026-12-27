@@ -792,9 +792,11 @@ def main_waiting():
     # Apple's evening sales drop (~13:45-14:15 UTC), impressions hours later. On
     # 2026-11-27 runs at 13:41 and 13:45 just missed the downloads and, outside
     # the old 15-23 window, gave up -- leaving 11/26 off the page for hours.
-    if wait <= 0 or not 12 <= now.hour <= 23:
+    # Before 12 UTC, hold on only for the day before yesterday, in case Apple was
+    # very late with it (2026-12-26); normally it is there and nothing waits.
+    if wait <= 0:
         return rc
-    target = (now.date() - dt.timedelta(days=1)).isoformat()
+    target = (now.date() - dt.timedelta(days=1 if now.hour >= 12 else 2)).isoformat()
 
     # The workflow runs this twice: first waiting for downloads only (then
     # commits, so they go live at once), then waiting for impressions, which
