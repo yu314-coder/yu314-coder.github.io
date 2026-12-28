@@ -43,6 +43,8 @@
 
   <!-- Site stylesheet (single source of truth) -->
   <link rel="stylesheet" href="assets/css/style.min.css?v=0d61ade8">
+  <link rel="stylesheet" href="assets/css/film.css?v=7">
+  <link rel="preload" as="image" href="assets/video/pages/apps.webp" fetchpriority="high">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 </head>
 <body class="theme-dark">
@@ -70,7 +72,8 @@
   </nav>
 
   <!-- Header Section -->
-  <header class="page-header">
+  <header class="page-header scene scene--apps">
+    <div class="scene__pic" data-clip="assets/video/pages/apps-1920.mp4"><img src="assets/video/pages/apps.webp" alt="" width="1920" height="1080" fetchpriority="high"></div>
     <div class="container">
       <p class="eyebrow eyebrow--rule reveal">Portfolio</p>
       <h1 class="reveal">Projects</h1>
@@ -81,6 +84,7 @@
         <a class="pt-meta__item" href="trackformer.html">Trackformer typhoon AI <span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
+    <p class="scene__src">Real app screens on 3D devices</p>
   </header>
 
   <!-- Projects Section (tabbed) -->
@@ -2734,6 +2738,7 @@
   </script>
 
   <script src="assets/js/ui.js?v=20261211-fast" defer></script>
+  <script src="assets/js/film.js?v=1" defer></script>
 
   <!-- Custom JavaScript (arcade) -->
   <script src="assets/js/main.js?v=20261006-split" defer></script>

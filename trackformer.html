@@ -44,6 +44,7 @@
 
   <!-- Site stylesheet (single source of truth) -->
   <link rel="stylesheet" href="assets/css/style.min.css?v=0d61ade8">
+  <link rel="stylesheet" href="assets/css/film.css?v=7">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){var w,net=function(){var h=[].slice.call(document.querySelectorAll('.reveal:not(.is-visible)'));if(h.some(function(e){var r=e.getBoundingClientRect();return Math.min(r.bottom,innerHeight*.9)-Math.max(r.top,0)>.2*r.height}))h.forEach(function(e){e.classList.add('is-visible')})};setTimeout(net,1400);addEventListener('scroll',function(){clearTimeout(w);w=setTimeout(net,300)},{passive:true})})</script>
   <style>
   /* ---- TrackFormer page. Prefix tfp-. One grid (1120 px), one caption line (.tfp-src), one switch (.tfp-seg), one number style (dd/small). ---- */
@@ -1348,14 +1349,14 @@
       </section>
     </div>
 
-    <section class="tfp-end" aria-label="Live forecasts">
-      <img src="assets/img/trackformer14/world-moist.webp" srcset="assets/img/trackformer14/world-moist-1000.webp 1000w, assets/img/trackformer14/world-moist-1600.webp 1600w, assets/img/trackformer14/world-moist.webp 2400w" sizes="(max-width: 767px) 118vw, 100vw" width="2400" height="1100" loading="lazy" decoding="async" alt="World map of the water vapour in the air, TrackFormer 1.4 forecast issued 15 October 2026, three days ahead">
+    <section class="scene scene--close" aria-label="Live forecasts">
+      <div class="scene__pic" data-clip="assets/video/home/storm-1920.mp4" data-clip-small="assets/video/home/storm-phone.mp4"><img src="assets/video/home/storm.webp" alt="" width="1920" height="804" loading="lazy" decoding="async"></div>
       <div class="container">
-        <h2>A new forecast <br>every six hours</h2>
-        <p>The live page runs 1.4, and the <a href="typhoon-tracks.html">Typhoon Tracks</a> explorer on this site draws its forecasts for live storms and for storms since 2024.</p>
-        <a class="btn btn-primary" href="https://trackformer-weather-lab.euler-yu.workers.dev/live" target="_blank" rel="noopener noreferrer">Open the live forecasts</a>
-        <p class="tfp-src"><b>Water vapour in the air</b> TrackFormer&nbsp;1.4 forecast, issued 15&nbsp;Oct&nbsp;2026, 00&nbsp;UTC, three days ahead</p>
+        <h2>A new forecast every six hours</h2>
+        <p class="scene__text">The live page runs 1.4, and the <a href="typhoon-tracks.html">Typhoon Tracks</a> explorer on this site draws its forecasts for live storms and for storms since 2024.</p>
+        <div class="scene__go"><a class="btn btn-primary btn-lg" href="https://trackformer-weather-lab.euler-yu.workers.dev/live" target="_blank" rel="noopener noreferrer">Open the live forecasts</a></div>
       </div>
+      <p class="scene__src">Computer-made storm</p>
     </section>
   </main>
 
@@ -1377,6 +1378,7 @@
   </footer>
   <script src="assets/vendor/bootstrap-5.3.3/bootstrap.bundle.min.js" defer></script>
   <script src="assets/js/ui.js?v=20261211-fast" defer></script>
+  <script src="assets/js/film.js?v=1" defer></script>
   <script src="assets/js/main.js?v=20261006-split" defer></script>
   <script>
     (function () {

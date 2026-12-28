@@ -43,7 +43,11 @@ body.theme-dark .hero.scene h1 { font-size: clamp(2.9rem, 7vw, 6.5rem) !importan
 
 /* 2. research: the spiral, large */
 .scene--math { justify-content: center; background: radial-gradient(60% 80% at 76% 50%, #16102e 0, #050409 70%); --tone: #a78bfa; }
-.scene--math .hero-flow { position: absolute; z-index: -1; right: clamp(-6rem, -2vw, 0rem); top: 50%; translate: 0 -50%; width: min(86vh, 58vw); height: auto; aspect-ratio: 1; }
+/* The spiral must stay clickable (its particles burst, and main.js counts taps on it): the text box lies over it, so
+   only the box's contents take the pointer, never the empty part. */
+.scene--math > .container { position: relative; z-index: 1; pointer-events: none; }
+.scene--math > .container > * { pointer-events: auto; width: fit-content; }
+.scene--math .hero-flow { position: absolute; z-index: 0; right: clamp(-6rem, -2vw, 0rem); top: 50%; translate: 0 -50%; width: min(86vh, 58vw); height: auto; aspect-ratio: 1; }
 .scene--math h2 { max-width: 12ch; }
 .scene--math .mono { font-size: .8rem; }
 
@@ -81,3 +85,26 @@ body[data-device="phone"] .hero.scene .hero-lead { font-weight: 400; }
 body[data-device="phone"] .hero.scene .scene__src { font-size: .7rem; top: 4.3rem; }
 body[data-device="phone"] .hero.scene h1 { font-size: clamp(2.2rem, 13vw, 4.4rem) !important; }
 @media (prefers-reduced-motion: reduce) { .scene__pic video { display: none; } .film .scene { position: relative; } }
+
+/* ---- the other pages: a tall opening picture instead of a full screen ---- */
+body.theme-dark .page-header.scene::before { content: ""; inset: 0; height: auto; background: var(--scrim); }
+.page-header.scene .scene__src { bottom: .9rem; }
+.page-header.scene { background: none; min-height: 78vh; min-height: 78svh; padding: 8rem 0 clamp(2rem, 6vh, 4rem); margin-bottom: 0; }
+body.theme-dark .page-header.scene h1 { font-size: clamp(3rem, 8vw, 7rem) !important; line-height: .95; margin: 0 0 1.2rem; background: none; color: #fff; -webkit-text-fill-color: #fff; }
+.page-header.scene .lead-2 { color: rgba(255,255,255,.9) !important; }
+.scene--rain { --scrim: linear-gradient(to top, transparent 0, rgba(5,5,10,.72) 30%, rgba(5,5,10,.3) 60%, transparent 80%); }
+.scene--rain .scene__pic { -webkit-mask-image: linear-gradient(to top, transparent 0, #000 34%); mask-image: linear-gradient(to top, transparent 0, #000 34%); }
+.page-header.scene--apps { min-height: 64vh; min-height: 64svh; justify-content: center; --scrim: none; }
+.scene--apps .scene__pic { left: 22%; top: 3.4rem; mix-blend-mode: screen; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%); mask-image: linear-gradient(to right, transparent 0, #000 22%); }
+.scene--apps .scene__pic img, .scene--apps .scene__pic video { object-position: 100% 30%; }
+.scene--close { --scrim: linear-gradient(to top, rgba(0,0,0,.94) 0, rgba(0,0,0,.7) 34%, transparent 64%); }
+.scene--close .scene__pic { inset: 8% 0 0; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%); mask-image: linear-gradient(to bottom, transparent 0, #000 12%); }
+.tfp .scene--close h2 { max-width: none; margin-bottom: 1rem; }
+@media (max-width: 991px) {
+  .page-header.scene--apps { justify-content: flex-end; padding-top: 40vh; }
+  .scene--apps .scene__pic { inset: 3.6rem 0 auto; height: 38vh; }
+  .page-header.scene .scene__src { top: 4.3rem; bottom: auto; font-size: .7rem; }
+}
+
+/* The words of an opening picture are there from the first frame: they never wait for an animation to start. */
+html .hero.scene .reveal, html .page-header.scene .reveal { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }

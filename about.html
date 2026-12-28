@@ -43,6 +43,8 @@
 
   <!-- Site stylesheet (single source of truth) -->
   <link rel="stylesheet" href="assets/css/style.min.css?v=0d61ade8">
+  <link rel="stylesheet" href="assets/css/film.css?v=7">
+  <link rel="preload" as="image" href="assets/video/pages/rain.webp" fetchpriority="high">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 </head>
 <body class="theme-dark">
@@ -70,7 +72,8 @@
   </nav>
 
   <!-- Page header -->
-  <header class="page-header">
+  <header class="page-header scene scene--rain">
+    <div class="scene__pic" data-clip="assets/video/pages/rain-1920.mp4"><img src="assets/video/pages/rain.webp" alt="" width="1920" height="804" fetchpriority="high"></div>
     <div class="container">
       <div class="row">
         <div class="col-lg-10 offset-lg-1">
@@ -80,6 +83,7 @@
         </div>
       </div>
     </div>
+    <p class="scene__src">Computer-made street in Taipei</p>
   </header>
 
   <!-- Main Content -->
@@ -333,6 +337,7 @@
 
   <!-- Site motion -->
   <script src="assets/js/ui.js?v=20261211-fast" defer></script>
+  <script src="assets/js/film.js?v=1" defer></script>
 
   <!-- Custom JavaScript (arcade) -->
   <script src="assets/js/script.js?v=20260722-125409" defer></script>
