@@ -46,6 +46,9 @@
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Custom CSS -->
   <link rel="stylesheet" href="assets/css/style.min.css?v=0d61ade8">
+  <link rel="stylesheet" href="assets/css/film.css?v=4">
+  <link rel="preload" as="image" href="assets/video/home/storm.webp" media="(min-width: 701px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/video/home/storm-phone.webp" media="(max-width: 700px)" fetchpriority="high">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 </head>
 <body class="theme-dark">
@@ -72,54 +75,79 @@
     </div>
   </nav>
 
-  <!-- Hero -->
-  <header class="hero">
-    <div class="container">
-      <div class="row align-items-center g-5">
-        <div class="col-lg-7">
-          <p class="eyebrow eyebrow--rule reveal">Developer · Researcher · Mathematician</p>
-          <h1 class="reveal reveal-delay-1">Yu, Yao-Hsing <span class="cjk">尤耀星</span></h1>
-          <p class="lead hero-lead reveal reveal-delay-2">I build tools that bridge mathematics, AI, and real-world applications — Microsoft Store desktop apps, full Python runtimes for iOS, and on-device IDEs for iPad.</p>
-          <div class="reveal reveal-delay-3 d-flex flex-wrap gap-2 mt-4">
-            <a href="projects.html" class="btn btn-primary btn-lg">See my work</a>
-            <a href="about.html" class="btn btn-ghost btn-lg">About me</a>
-          </div>
-          <p class="reveal reveal-delay-4 mono mt-4 mb-0" style="font-size:.82rem; color:var(--ink-3); letter-spacing:.02em;">2025 S.T. Yau High School Science Award · Bronze, Grand Finals · Silver, Asia Regional</p>
-        </div>
-        <div class="col-lg-5">
-          <canvas class="hero-art hero-flow reveal reveal-delay-2" width="720" height="720" role="img" aria-label="Glowing particles spiraling into a bright core — the phase portrait of a linear system with a complex eigenvalue pair, the kind of spectrum a random matrix produces" style="display:block; width:min(100%, 360px); height:auto; aspect-ratio:1; margin-inline:auto;">
-          </canvas>
-        </div>
-      </div>
+  <!-- The film: four full-screen scenes (assets/css/film.css, assets/js/film.js). The clips are the author's own
+       computer-made pictures, cut from the portfolio films; each has a still for no-script, reduced motion and data saving. -->
+  <div class="film">
+  <header class="hero scene">
+    <div class="scene__pic" data-clip="assets/video/home/storm-1920.mp4" data-clip-small="assets/video/home/storm-phone.mp4">
+      <picture><source media="(max-width: 700px)" srcset="assets/video/home/storm-phone.webp"><img src="assets/video/home/storm.webp" alt="" width="1920" height="804" fetchpriority="high"></picture>
     </div>
+    <div class="container">
+      <h1 class="reveal"><span>Yu, Yao-Hsing</span> <span class="cjk">尤耀星</span></h1>
+    </div>
+    <div class="container">
+      <p class="lead hero-lead reveal reveal-delay-1">I build tools that bridge mathematics, AI, and real-world applications — Microsoft Store desktop apps, full Python runtimes for iOS, and on-device IDEs for iPad.</p>
+      <div class="scene__go reveal reveal-delay-2">
+        <a href="projects.html" class="btn btn-primary btn-lg">See my work</a>
+        <a href="about.html" class="btn btn-ghost btn-lg">About me</a>
+      </div>
+      <p class="hero__award reveal reveal-delay-3">2025 S.T. Yau High School Science Award · Bronze, Grand Finals · Silver, Asia Regional</p>
+    </div>
+    <p class="scene__src">Computer-made storm</p>
   </header>
 
-  <!-- Published research, directly under the hero.
-       It sits above the counters deliberately: the peer-reviewed paper is the
-       strongest single claim on the page, and several of the things being
-       counted below descend from it. -->
-  <section class="section-sm bg-alt" style="border-block:1px solid var(--line);">
+  <!-- Published research, directly after the opening: the peer-reviewed paper is the strongest single claim on the page. -->
+  <section class="scene scene--math">
+    <canvas class="hero-flow" width="720" height="720" role="img" aria-label="Glowing particles spiraling into a bright core — the phase portrait of a linear system with a complex eigenvalue pair, the kind of spectrum a random matrix produces"></canvas>
     <div class="container">
-      <div class="row align-items-center g-4">
-        <div class="col-lg-8 reveal">
-          <p class="eyebrow eyebrow--rule">Published research &middot; peer-reviewed</p>
-          <p class="pull-quote mb-3">Limiting spectral distributions of random matrices</p>
-          <p class="mb-2" style="font-size:.95rem; color:var(--ink-2);">
-            <em>Cambridge Journal for Junior Scientists</em>, Volume&nbsp;3 (2026), Number&nbsp;2, pp.&nbsp;365&ndash;382.
-            Published 30&nbsp;July&nbsp;2026 by International Press of Boston. <strong>Open access.</strong>
-          </p>
-          <p class="mb-0 mono" style="font-size:.76rem; color:var(--ink-3); letter-spacing:.02em;">
-            doi:10.4310/CJJS.260626162006 &middot; grew out of the work that took Bronze in Mathematics
-            at the 2025 S.-T.&nbsp;Yau High School Science Award finals
-          </p>
-        </div>
-        <div class="col-lg-4 text-lg-end reveal reveal-delay-1">
-          <a href="https://intlpress.com/JDetail/2070421842305069058" target="_blank" rel="noopener noreferrer" class="btn btn-primary mb-2">Read the paper</a>
-          <a href="assets/docs/yau-science-award-research-paper.pdf" download class="btn btn-ghost">Award version (PDF)</a>
-        </div>
+      <p class="slate reveal">Published research</p>
+      <h2 class="reveal">Limiting spectral distributions of random matrices</h2>
+      <p class="scene__text reveal reveal-delay-1"><em>Cambridge Journal for Junior Scientists</em>, Volume&nbsp;3 (2026), Number&nbsp;2, pp.&nbsp;365&ndash;382. Peer-reviewed, published 30&nbsp;July&nbsp;2026 by International Press of Boston. <strong>Open access.</strong></p>
+      <p class="mono scene__text reveal reveal-delay-1">doi:10.4310/CJJS.260626162006. Grew out of the work that took Bronze in Mathematics at the 2025 S.-T.&nbsp;Yau High School Science Award finals.</p>
+      <div class="scene__go reveal reveal-delay-2">
+        <a href="https://intlpress.com/JDetail/2070421842305069058" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Read the paper</a>
+        <a href="assets/docs/yau-science-award-research-paper.pdf" download class="btn btn-ghost">Award version (PDF)</a>
       </div>
     </div>
   </section>
+
+  <section class="scene scene--storm">
+    <div class="scene__pic" data-clip="assets/video/home/track-1920.mp4" data-once><img src="assets/video/home/track.webp" alt="" width="1920" height="804" loading="lazy" decoding="async"></div>
+    <div class="container">
+      <div class="scene__in">
+        <p class="slate reveal">TrackFormer 1.4</p>
+        <h2 class="reveal">Where will the storm go?</h2>
+        <p class="scene__text reveal reveal-delay-1">My own weather model forecasts the whole globe, and the routes of its storms, five days ahead. This is Typhoon Bavi, forecast on 9&nbsp;July&nbsp;2026: how far the forecast was from the real route.</p>
+        <ul class="miss reveal reveal-delay-1">
+            <li><span>Day 1</span><span><i class="me" style="--km:20">20 km</i><i class="gfs" style="--km:23">23 km</i></span></li>
+            <li><span>Day 2</span><span><i class="me" style="--km:66">66 km</i><i class="gfs" style="--km:90">90 km</i></span></li>
+            <li><span>Day 3</span><span><i class="me" style="--km:82">82 km</i><i class="gfs" style="--km:217">217 km</i></span></li>
+            <li><span>Day 4</span><span><i class="me" style="--km:30">30 km</i><i class="gfs" style="--km:172">172 km</i></span></li>
+            <li><span>Day 5</span><span><i class="me" style="--km:308">308 km</i><i class="gfs" style="--km:480">480 km</i></span></li>
+        </ul>
+        <p class="miss__key reveal"><b class="me">TrackFormer</b> and <b class="gfs">NOAA GFS</b>, same storm, same start. One of its best forecasts, not an average one.</p>
+        <div class="scene__go reveal reveal-delay-2">
+          <a href="https://trackformer-weather-lab.euler-yu.workers.dev/live" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Live forecasts</a>
+          <a href="trackformer.html" class="btn btn-ghost">How it works</a>
+        </div>
+      </div>
+    </div>
+    <p class="scene__src">Computer-made cloud</p>
+  </section>
+
+  <section class="scene scene--lotus">
+    <div class="scene__pic" data-clip="assets/video/home/lotus-1920.mp4" data-once><img src="assets/video/home/lotus.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async"></div>
+    <div class="container">
+      <p class="slate reveal">Blender Local</p>
+      <h2 class="reveal">A 3D studio on an iPad</h2>
+      <p class="scene__text reveal reveal-delay-1">Modeling, sculpting, animation and rendering for iPhone and iPad, built on Blender&rsquo;s own engine. No account, no subscription, no cloud.</p>
+      <div class="scene__go reveal reveal-delay-2">
+        <a href="projects.html#tab-blender" class="btn btn-primary">See Blender Local</a>
+      </div>
+    </div>
+    <p class="scene__src">Lotus rendered in Blender Local</p>
+  </section>
+  </div>
 
   <!-- Stats strip. No top border: the research bar above already draws one,
        and two adjacent rules read as a mistake rather than a divider.
@@ -447,12 +475,20 @@
           <p class="mb-0">Math animation with Manim, hardware video encoding with FFmpeg, and GPU 2D graphics with Cairo on Metal.</p>
         </div>
       </div>
+    </div>
+  </section>
 
-      <div class="mt-5 reveal d-flex flex-wrap gap-2">
-        <a href="projects.html" class="btn btn-primary btn-lg">Explore all projects</a>
-        <a href="about.html" class="btn btn-ghost btn-lg">More about me</a>
+  <section class="scene scene--street">
+    <div class="scene__pic" data-clip="assets/video/home/street-1920.mp4" data-once><img src="assets/video/home/street.webp" alt="" width="1920" height="804" loading="lazy" decoding="async"></div>
+    <div class="container">
+      <h2 class="reveal">Made in Taipei</h2>
+      <p class="scene__text reveal reveal-delay-1">I&rsquo;m a high-school student. The two-minute film on the About page shows why I make all this.</p>
+      <div class="scene__go reveal reveal-delay-2">
+        <a href="about.html" class="btn btn-primary btn-lg">Watch the film</a>
+        <a href="projects.html" class="btn btn-ghost btn-lg">Explore all projects</a>
       </div>
     </div>
+    <p class="scene__src">Computer-made street</p>
   </section>
 
   <!-- Footer -->
@@ -674,6 +710,7 @@
   </script>
 
   <script src="assets/js/ui.js?v=20261211-fast" defer></script>
+  <script src="assets/js/film.js?v=1" defer></script>
   <!-- Custom JavaScript (arcade easter egg) -->
   <script src="assets/js/main.js?v=20261006-split" defer></script>
 

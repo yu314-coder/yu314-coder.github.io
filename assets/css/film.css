@@ -1,0 +1,83 @@
+/* film.css: the home page's full-screen scenes (index.html only; behaviour in assets/js/film.js).
+   Every scene is one screen high and sticks while the next one slides over it. Without JavaScript, with reduced
+   motion or with data saving on, the still picture (img) stays and nothing moves. */
+.film { position: relative; background: #000; }
+.scene {
+  position: relative; isolation: isolate; overflow: hidden;
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 7rem 0 clamp(3rem, 8vh, 5.5rem);
+  background: #000; color: #f4f4f2;
+}
+@media (min-width: 992px) and (min-height: 640px) { .film .scene { position: sticky; top: 0; } }
+.scene__pic { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.scene__pic img, .scene__pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scene__pic video { opacity: 0; transition: opacity .8s linear; }
+.scene__pic video.is-on { opacity: 1; }
+.scene::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--scrim, none); }
+/* the scene underneath gets darker while the next one covers it (film.js sets --covered, 0 to 1) */
+.scene::after { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #000; opacity: calc(var(--covered, 0) * .75); }
+.scene h2 { font-size: clamp(2.3rem, 5.4vw, 4.6rem) !important; line-height: 1; margin: 0 0 1.2rem; max-width: 13ch; color: #fff; text-wrap: balance; }
+.scene p { color: rgba(244,244,242,.86); }
+.scene__text { max-width: 34rem; font-size: 1.06rem; }
+.scene .slate {
+  display: flex; align-items: center; gap: .8rem; margin: 0 0 1.2rem;
+  font-family: var(--font-mono); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.78);
+}
+.slate::before { content: ""; width: 2.2rem; height: 2px; background: var(--tone, #f5b14c); }
+.scene__src { position: absolute; right: 1.25rem; bottom: 4.2rem; /* above the device badge */ margin: 0; font-size: .74rem; color: rgba(255,255,255,.66) !important; text-shadow: 0 1px 4px #000; }
+.scene .btn-ghost { background: rgba(0,0,0,.42) !important; border-color: rgba(255,255,255,.34) !important; color: #fff !important; }
+.scene__go { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.6rem; }
+
+body.theme-dark .hero.scene::before { content: ""; inset: 0; height: auto; background: var(--scrim); } /* style.css switches this layer off for other heroes */
+
+/* 1. opening: the name stands in the dark sky, the storm turns below it */
+.hero.scene { padding-top: clamp(5.6rem, 12vh, 8.5rem); justify-content: space-between;
+  --scrim: linear-gradient(to top, rgba(0,0,0,.88) 0, rgba(0,0,0,.6) 24%, transparent 48%); }
+.hero.scene .scene__pic { inset: 24% 0 0; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%); mask-image: linear-gradient(to bottom, transparent 0, #000 9%); }
+body.theme-dark .hero.scene h1 { font-size: clamp(2.9rem, 7vw, 6.5rem) !important; margin: 0; line-height: .95; background: none; color: #fff; -webkit-text-fill-color: #fff; }
+.hero.scene h1 span { white-space: nowrap; }
+.hero.scene h1 .cjk { -webkit-text-fill-color: #fff !important; }
+.hero.scene .hero-lead { max-width: 46ch !important; color: #fff !important; text-shadow: 0 1px 10px rgba(0,0,0,.7); margin-bottom: 0; }
+.hero__award { font-family: var(--font-mono); font-size: .82rem; margin: 1.1rem 0 0; }
+
+/* 2. research: the spiral, large */
+.scene--math { justify-content: center; background: radial-gradient(60% 80% at 76% 50%, #16102e 0, #050409 70%); --tone: #a78bfa; }
+.scene--math .hero-flow { position: absolute; z-index: -1; right: clamp(-6rem, -2vw, 0rem); top: 50%; translate: 0 -50%; width: min(86vh, 58vw); height: auto; aspect-ratio: 1; }
+.scene--math h2 { max-width: 12ch; }
+.scene--math .mono { font-size: .8rem; }
+
+/* 3. forecast */
+.scene--storm { justify-content: center; --tone: #ffa63d; --scrim: linear-gradient(to left, rgba(0,4,14,.9) 0, rgba(0,4,14,.72) 38%, transparent 66%); }
+.scene--storm .scene__in { margin-left: auto; width: min(100%, 31rem); }
+.scene--storm .scene__pic img, .scene--storm .scene__pic video { object-position: 38% 50%; }
+.miss { margin: 1.5rem 0 0; padding: 0; list-style: none; font-size: .88rem; }
+.miss li { display: grid; grid-template-columns: 3.4rem 1fr; gap: .8rem; align-items: center; margin-bottom: .5rem; }
+.miss i { display: flex; align-items: center; gap: .5rem; height: 1.05rem; font-style: normal; font-size: .78rem; font-family: var(--font-mono); white-space: nowrap; }
+.miss i::before { content: ""; height: .5rem; width: calc(var(--km) / 480 * 72%); min-width: 3px; background: var(--c); transform-origin: left; transition: transform 1.1s cubic-bezier(.2,.7,.2,1) .25s; }
+.miss .me { --c: #ffa63d; color: #ffc27a; } .miss .gfs { --c: #8d99ad; color: #c3cad6; }
+html.js .miss.reveal:not(.is-visible) i::before { transform: scaleX(0); }
+.miss__key { font-size: .82rem; margin: .7rem 0 0; } .miss__key b { font-weight: 600; } .miss__key .me { color: #ffc27a; } .miss__key .gfs { color: #c3cad6; }
+
+/* 4. the lotus */
+.scene--lotus { justify-content: center; --tone: #f08bc0; --scrim: linear-gradient(to right, rgba(2,2,12,.94) 0, rgba(2,2,12,.7) 34%, transparent 62%); }
+.scene--lotus .scene__pic { left: 22%; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 26%); mask-image: linear-gradient(to right, transparent 0, #000 26%); }
+
+/* 5. closing: the street, from rain to sun */
+.scene--street { --scrim: linear-gradient(to top, rgba(0,0,0,.9) 0, rgba(0,0,0,.6) 34%, transparent 70%); }
+
+@media (max-width: 991px) {
+  .scene { padding-inline: .25rem; }
+  .scene--math .hero-flow { right: 50%; translate: 50% 0; top: 4.2rem; width: min(78vw, 40vh); }
+  .scene--math, .scene--storm, .scene--lotus { justify-content: flex-end; padding-top: 44vh; }
+  .scene--storm .scene__in { margin: 0; width: auto; }
+  .scene--storm .scene__pic, .scene--lotus .scene__pic { inset: 0 0 auto; height: 54vh; -webkit-mask-image: linear-gradient(to top, transparent 0, #000 40%); mask-image: linear-gradient(to top, transparent 0, #000 40%); }
+  .scene--storm, .scene--lotus { --scrim: none; }
+  .scene__src { top: 4.6rem; bottom: auto; right: 1rem; }
+  .scene--storm .scene__pic { top: 3.4rem; }
+}
+body[data-device="phone"] .hero.scene { min-height: 100svh; --scrim: linear-gradient(to top, rgba(0,0,0,.92) 0, rgba(0,0,0,.74) 46%, transparent 66%); }
+body[data-device="phone"] .hero.scene .hero-lead { font-weight: 400; }
+body[data-device="phone"] .hero.scene .scene__src { font-size: .7rem; top: 4.3rem; }
+body[data-device="phone"] .hero.scene h1 { font-size: clamp(2.2rem, 13vw, 4.4rem) !important; }
+@media (prefers-reduced-motion: reduce) { .scene__pic video { display: none; } .film .scene { position: relative; } }

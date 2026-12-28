@@ -1,0 +1,47 @@
+/* film.js: plays the home page's scenes (assets/css/film.css). A clip is only downloaded when its scene is near, only the
+   scene on screen plays, and scenes with data-once stop on their last picture. Nothing is loaded with reduced motion or data saving. */
+(function () {
+  "use strict";
+  var scenes = [].slice.call(document.querySelectorAll(".scene"));
+  if (!scenes.length) return;
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData);
+  var small = window.matchMedia("(max-width: 700px)").matches;
+
+  function clip(s) {
+    if (s._v !== undefined) return s._v;
+    var pic = s.querySelector(".scene__pic[data-clip]");
+    if (still || !pic) return (s._v = null);
+    var v = document.createElement("video");
+    v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.setAttribute("aria-hidden", "true");
+    v.loop = !pic.hasAttribute("data-once"); v.preload = "auto"; v.tabIndex = -1;
+    v.src = (small && pic.getAttribute("data-clip-small")) || pic.getAttribute("data-clip");
+    v.addEventListener("playing", function () { v.classList.add("is-on"); });
+    pic.appendChild(v);
+    return (s._v = v);
+  }
+
+  var queued = false;
+  function update() {
+    queued = false;
+    var h = window.innerHeight, tops = scenes.map(function (s) { return s.getBoundingClientRect(); });
+    scenes.forEach(function (s, i) {
+      var r = tops[i], n = scenes[i + 1], covered = 0;
+      if (n && n.parentNode === s.parentNode && getComputedStyle(s).position === "sticky") {
+        covered = Math.min(1, Math.max(0, 1 - tops[i + 1].top / h));
+      }
+      s.style.setProperty("--covered", covered.toFixed(3));
+      var near = r.top < h * 1.6 && r.bottom > -h * .6, seen = r.top < h * .7 && r.bottom > h * .2 && covered < .97;
+      var v = near ? clip(s) : s._v;
+      if (!v) return;
+      if (seen && !document.hidden) { if (v.paused && !v.ended) { var p = v.play(); if (p) p.catch(function () {}); } }
+      else if (!v.paused) v.pause();
+    });
+  }
+  function ask() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+  function start() {
+    addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
+    document.addEventListener("visibilitychange", ask); update();
+  }
+  // the page itself first, the moving pictures after it
+  if (document.readyState === "complete") start(); else addEventListener("load", start);
+})();
