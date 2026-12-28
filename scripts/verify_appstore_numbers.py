@@ -16,7 +16,8 @@ OUT = HERE / "assets/appstore-tracker/data"
 APPS = {"6764472686": "ManimStudio", "6764759636": "EigenDenoise",
         "6792298083": "SidecarBridge", "6764729098": "GPS-location-app",
         "6764759491": "WhisperKit", "6782149582": "Bootbox",
-        "6806630544": "Blender Local"}
+        "6806630544": "Blender Local", "6818002243": "Speed-Camera",
+        "6840481215": "TyphoonCast"}
 
 def log(m): print(m, flush=True)
 

@@ -63,6 +63,7 @@ APPS = {
     "6782149582": "Bootbox",
     "6806630544": "Blender Local",
     "6818002243": "Speed-Camera",
+    "6840481215": "TyphoonCast",
 }
 
 # How far back to reach on a cold start: everything Apple keeps, which is about

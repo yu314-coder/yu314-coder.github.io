@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Real download statistics for Yu, Yao-Hsing 尤耀星's apps — four on the Microsoft Store from Partner Center acquisitions, eight on Apple's App Store from App Store Connect sales reports.">
+  <meta name="description" content="Real download statistics for Yu, Yao-Hsing 尤耀星's apps — four on the Microsoft Store from Partner Center acquisitions, nine on Apple's App Store from App Store Connect sales reports.">
   <meta name="keywords" content="Yu, Yao-Hsing 尤耀星, Microsoft Store, App Store, downloads, acquisitions, units, ManimStudio, EigenDenoise, SidecarBridge, WhisperKit, Bootbox, Blender Local, app analytics">
   <meta name="author" content="Yu, Yao-Hsing 尤耀星">
   <meta name="robots" content="index, follow">
@@ -89,7 +89,7 @@
     <div class="container">
       <p class="eyebrow eyebrow--rule">app store analytics</p>
       <h1>Store Stats</h1>
-      <p class="lead-2 mb-0">Real download numbers for my published apps, read straight from each store's own reporting &mdash; four on the <strong>Microsoft Store</strong> from Partner Center's acquisitions report, eight on Apple's <strong>App Store</strong> from App Store Connect's sales reports. No estimates and no third-party trackers.</p>
+      <p class="lead-2 mb-0">Real download numbers for my published apps, read straight from each store's own reporting &mdash; four on the <strong>Microsoft Store</strong> from Partner Center's acquisitions report, nine on Apple's <strong>App Store</strong> from App Store Connect's sales reports. No estimates and no third-party trackers.</p>
     </div>
   </header>
 
@@ -488,7 +488,7 @@
         .filter(function (r) { return r.date && r.v != null; });
     }
     var STACK_COLORS = ["#4da3ff", "#3ddc97", "#ff7ab6", "#ffb02e", "#b980ff", "#35e0e8",
-                        "#ff5f5f", "#d6e04a", "#ff8a3d", "#1fb5a0", "#c9d1e6", "#e254d8"];
+                        "#ff5f5f", "#d6e04a", "#ff8a3d", "#1fb5a0", "#c9d1e6", "#e254d8", "#8fa3ff"];
     var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     function dayLabel(d, yr) {
       return MON[+d.slice(5, 7) - 1] + " " + (+d.slice(8, 10)) + (yr ? " ’" + d.slice(2, 4) : "");
@@ -802,6 +802,7 @@
       "6782149582": ["bootbox", "Bootbox icon"],
       "6806630544": ["blender-local", "Blender Local icon"],
       "6818002243": ["speedlimit", "Speed-Camera icon"],
+      "6840481215": ["typhooncast", "TyphoonCast icon"],
       "9NQC5LVN6TCS": ["sidecarbridge-windows", "SidecarBridge for Windows icon"]
     };
     // Store-listing slug and which of the two badges each Apple app carries —
@@ -815,6 +816,7 @@
       "6764759491": ["whisperkit", "appstore", "App Store"],
       "6782149582": ["bootbox", "appstore", "App Store"],
       "6818002243": ["speedlimit", "appstore", "App Store"],
+      "6840481215": ["typhooncast", "appstore", "App Store"],
       "6806630544": ["blender-local", "appstore", "App Store"]
     };
     // Shape-level rendering lives in stats-core.js, shared with pypi-stats.html;

@@ -20,7 +20,8 @@ BASE = "https://api.appstoreconnect.apple.com/v1"
 APPS = {"6764472686": "ManimStudio", "6764759636": "EigenDenoise",
         "6792298083": "SidecarBridge", "6764729098": "GPS-location-app",
         "6764759491": "WhisperKit", "6782149582": "Bootbox",
-        "6806630544": "Blender Local"}
+        "6806630544": "Blender Local", "6818002243": "Speed-Camera",
+        "6840481215": "TyphoonCast"}
 
 # Apple offers ~70 reports per request, over 1,000 of them FRAMEWORK_USAGE for
 # APIs these apps never call. Only these two carry anything this site shows.
