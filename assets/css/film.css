@@ -108,3 +108,13 @@ body.theme-dark .page-header.scene h1 { font-size: clamp(3rem, 8vw, 7rem) !impor
 
 /* The words of an opening picture are there from the first frame: they never wait for an animation to start. */
 html .hero.scene .reveal, html .page-header.scene .reveal { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
+
+.page-header.scene--apps .scene__src { font-size: .95rem; font-weight: 600; color: #fff !important; }
+/* whole devices, never cut off, and the line of text stays clear of them */
+.scene--apps .scene__pic img, .scene--apps .scene__pic video { object-fit: contain; object-position: 100% 100%; }
+@media (min-width: 992px) { .page-header.scene--apps .lead-2 { max-width: 23rem; } .page-header.scene--apps { min-height: 70vh; min-height: 70svh; } }
+/* the clip stands on its own dark colour, across the whole width, and fades into the page below */
+body.theme-dark .page-header.scene--apps { background: linear-gradient(to bottom, #08080c 84%, transparent); }
+.scene--apps .scene__pic { mix-blend-mode: normal; -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent); mask-image: linear-gradient(to bottom, #000 84%, transparent); }
+@media (max-width: 991px) { .scene--apps .scene__pic img, .scene--apps .scene__pic video { object-fit: cover; object-position: 100% 50%; } }
+@media (max-width: 991px) { body.theme-dark .page-header.scene--apps { background: linear-gradient(to bottom, #08080c 52%, transparent 72%); } }

@@ -16,6 +16,15 @@
     v.loop = !pic.hasAttribute("data-once"); v.preload = "auto"; v.tabIndex = -1;
     v.src = (small && pic.getAttribute("data-clip-small")) || pic.getAttribute("data-clip");
     v.addEventListener("playing", function () { v.classList.add("is-on"); });
+    // data-names="0:Text|2.65:Blender Local|...": the caption names what is on screen (seconds: text)
+    var cap = s.querySelector(".scene__src"), names = (pic.getAttribute("data-names") || "").split("|").filter(Boolean).map(function (x) {
+      var k = x.indexOf(":"); return [parseFloat(x.slice(0, k)), x.slice(k + 1)];
+    });
+    if (cap && names.length) v.addEventListener("timeupdate", function () {
+      var on = names[0][1];
+      names.forEach(function (n) { if (v.currentTime >= n[0]) on = n[1]; });
+      if (cap.textContent !== on) cap.textContent = on;
+    });
     pic.appendChild(v);
     return (s._v = v);
   }
