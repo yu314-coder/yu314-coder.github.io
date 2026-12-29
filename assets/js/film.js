@@ -39,6 +39,7 @@
         covered = Math.min(1, Math.max(0, 1 - tops[i + 1].top / h));
       }
       s.style.setProperty("--covered", covered.toFixed(3));
+      if (!r.height) { if (s._v && !s._v.paused) s._v.pause(); return; } // inside a closed tab
       var near = r.top < h * 1.6 && r.bottom > -h * .6, seen = r.top < h * .7 && r.bottom > h * .2 && covered < .97;
       var v = near ? clip(s) : s._v;
       if (!v) return;
@@ -49,7 +50,7 @@
   function ask() { if (!queued) { queued = true; requestAnimationFrame(update); } }
   function start() {
     addEventListener("scroll", ask, { passive: true }); addEventListener("resize", ask);
-    document.addEventListener("visibilitychange", ask); update();
+    document.addEventListener("visibilitychange", ask); document.addEventListener("shown.bs.tab", ask); update();
   }
   // the page itself first, the moving pictures after it
   if (document.readyState === "complete") start(); else addEventListener("load", start);

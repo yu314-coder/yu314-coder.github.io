@@ -42,8 +42,8 @@
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Site stylesheet (single source of truth) -->
-  <link rel="stylesheet" href="assets/css/style.min.css?v=0d61ade8">
-  <link rel="stylesheet" href="assets/css/film.css?v=11">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=bf5eacd0">
+  <link rel="stylesheet" href="assets/css/film.css?v=15">
   <link rel="preload" as="image" href="assets/video/pages/apps-all.webp" fetchpriority="high">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 </head>
@@ -130,10 +130,11 @@
           <button class="nav-link pt-tile" id="tab-py2bin-btn" data-bs-toggle="pill" data-bs-target="#tab-py2bin" type="button" role="tab" aria-controls="tab-py2bin" aria-selected="false"><span class="pt-tile__icon pt-tile__icon--glyph"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M7.5 10l2.5 2-2.5 2M12.5 15h4"/></svg></span><span class="pt-tile__text"><span class="pt-tile__name">py2bin</span><span class="pt-tile__sub">Python to machine code</span></span></button>
         </div>
       </div>
-      <div class="pt-group pt-span-2" role="presentation">
+      <div class="pt-group pt-span-3" role="presentation">
         <p class="pt-group__label" aria-hidden="true">Research &amp; AI</p>
         <div class="pt-group__items" role="presentation">
           <button class="nav-link pt-tile" id="tab-gencov-btn" data-bs-toggle="pill" data-bs-target="#tab-gencov" type="button" role="tab" aria-controls="tab-gencov" aria-selected="false"><span class="pt-tile__icon"><picture><source srcset="assets/img/app-icons/generalized-covariance.webp" type="image/webp"><img src="assets/img/app-icons/generalized-covariance.png" alt="" width="64" height="64" loading="lazy" decoding="async"></picture></span><span class="pt-tile__text"><span class="pt-tile__name">Generalized Covariance</span><span class="pt-tile__sub">Eigenvalue spectral analysis</span></span></button>
+          <button class="nav-link pt-tile" id="tab-typhooncast-btn" data-bs-toggle="pill" data-bs-target="#tab-typhooncast" type="button" role="tab" aria-controls="tab-typhooncast" aria-selected="false"><span class="pt-tile__icon"><picture><source srcset="assets/img/app-icons/typhooncast.webp" type="image/webp"><img src="assets/img/app-icons/typhooncast.png" alt="" width="64" height="64" loading="lazy" decoding="async"></picture></span><span class="pt-tile__text"><span class="pt-tile__name">TyphoonCast</span><span class="pt-tile__sub">Typhoon forecasts on iPhone</span></span></button>
           <button class="nav-link pt-tile" id="tab-afm-btn" data-bs-toggle="pill" data-bs-target="#tab-afm" type="button" role="tab" aria-controls="tab-afm" aria-selected="false"><span class="pt-tile__icon pt-tile__icon--glyph"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5"/></svg></span><span class="pt-tile__text"><span class="pt-tile__name">Apple Teardown</span><span class="pt-tile__sub">On-device LLM, rebuilt</span></span></button>
         </div>
       </div>
@@ -1702,10 +1703,13 @@
                   <span class="badge-neutral mono ms-1">Offline-first</span>
                 </div>
               </div>
-              <p class="lead mb-0">An offline-first driving companion for Taiwan: enforcement cameras, section-speed corridors, published speed limits and public traffic CCTV on one map, with spoken warnings, Live Activities and CarPlay. Partial camera coverage for other countries.</p>
+              <p class="lead mb-0">An offline-first driving companion for Taiwan and other countries: enforcement cameras, section-speed corridors, published speed limits and public traffic CCTV on one map, with spoken warnings, Live Activities and CarPlay. Coverage outside Taiwan is partial.</p>
             </header>
 
             <div class="pt-actions d-flex flex-wrap justify-content-center align-items-center gap-3">
+              <a href="https://apps.apple.com/app/speed-camera/id6818002243" target="_blank" rel="noopener noreferrer" class="store-badge" aria-label="Download Speedlimit on the App Store, where it is listed as Speed-Camera">
+                <img src="assets/img/badges/appstore.svg" alt="Download on the App Store" width="120" height="40">
+              </a>
               <a href="https://github.com/yu314-coder/speed-camera" target="_blank" rel="noopener noreferrer" class="badge-btn">
                 GitHub Repository
               </a>
@@ -2365,12 +2369,94 @@
     </div>
     </div><!-- /tab-gencov -->
 
+    <!-- Tab: TyphoonCast -->
+    <div class="tab-pane fade" id="tab-typhooncast" role="tabpanel" aria-labelledby="tab-typhooncast-btn">
+
+    <!-- Featured Project: TyphoonCast. The facts are the App Store listing's; update them together. -->
+    <div class="card card--hue hue-gps reveal">
+      <div class="card-body p-4 p-md-5">
+        <div class="row g-0 align-items-center justify-content-center">
+          <div class="col-12 text-center">
+            <header class="mb-4">
+              <div class="d-flex align-items-center justify-content-center gap-3 mb-3">
+                <span class="app-icon"><picture><source srcset="assets/img/app-icons/typhooncast.webp" type="image/webp"><img src="assets/img/app-icons/typhooncast.png" alt="TyphoonCast icon" width="256" height="256" loading="lazy" decoding="async"></picture></span>
+                <div class="text-start">
+                  <h3 class="h2 mb-1 fw-bold">TyphoonCast</h3>
+                  <span class="badge-neutral mono">iOS 17+</span>
+                  <span class="badge-neutral mono ms-1">iPhone &middot; iPad</span>
+                  <span class="badge-accent mono ms-1">TrackFormer 1.4</span>
+                </div>
+              </div>
+              <p class="lead mb-0">Where typhoons, hurricanes and cyclones may go in the next five days, and the weather around them. The forecast is made on your own device by TrackFormer&nbsp;1.4, my neural-network weather model.</p>
+            </header>
+
+            <div class="pt-actions d-flex flex-wrap justify-content-center align-items-center gap-3">
+              <a href="https://apps.apple.com/app/typhooncast/id6840481215" target="_blank" rel="noopener noreferrer" class="store-badge" aria-label="Download TyphoonCast on the App Store">
+                <img src="assets/img/badges/appstore.svg" alt="Download on the App Store" width="120" height="40">
+              </a>
+              <a href="trackformer.html" class="badge-btn">
+                How the model works
+              </a>
+              <a href="https://trackformer-weather-lab.euler-yu.workers.dev/live" target="_blank" rel="noopener noreferrer" class="badge-btn">
+                Live forecasts
+              </a>
+              <a href="privacy.html#typhooncast" class="badge-btn">
+                Privacy policy
+              </a>
+            </div>
+
+            <div class="mb-4 d-flex flex-wrap justify-content-center gap-2">
+              <span class="feature-badge">Five-day storm routes</span>
+              <span class="feature-badge">Every ocean</span>
+              <span class="feature-badge">World weather maps</span>
+              <span class="feature-badge">Animated wind</span>
+              <span class="feature-badge">Rain amount &amp; chance</span>
+              <span class="feature-badge">Computed on the device</span>
+              <span class="feature-badge">No account</span>
+            </div>
+
+            <div class="mb-4">
+              <h4 class="h5 fw-bold mb-3">Key Capabilities</h4>
+              <ul class="list-unstyled">
+                <li class="mb-2">Routes of tropical cyclones in every ocean, with the agencies&rsquo; routes beside them when a matching bulletin is available</li>
+                <li class="mb-2">Global maps of pressure, wind, temperature, rain, 500&nbsp;hPa height and moisture, in six-hour steps to +120 hours</li>
+                <li class="mb-2">Temperature, wind, rain and pressure for a city, your location or any coordinates, compared with NOAA GFS and Apple Weather</li>
+                <li class="mb-2">Look back: pick a past day and see what TrackFormer would have forecast from that day&rsquo;s weather data</li>
+                <li class="mb-2">The model is downloaded once (about 225&nbsp;MB); after that the app only fetches new weather data from NOAA&rsquo;s public archive</li>
+              </ul>
+            </div>
+
+            <div class="mb-4">
+              <h4 class="h5 fw-bold mb-3">Technical Specifications</h4>
+              <div class="d-inline-block text-start">
+                <p class="small mb-1"><strong>Created by:</strong> Yu Yao-Hsing</p>
+                <p class="small mb-1"><strong>Model:</strong> <a href="trackformer.html" class="lib-link">TrackFormer&nbsp;1.4</a>; it reads only current and past weather, never another forecast</p>
+                <p class="small mb-1"><strong>Privacy:</strong> no account, no advertising, no analytics, no tracking</p>
+                <p class="small mb-0 text-muted">A research forecast, not an official warning, and it can be wrong. For decisions about safety, follow your national weather agency. Not affiliated with NOAA or any weather agency.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+    </div><!-- /tab-typhooncast -->
+
     <!-- Tab: AFM-IFP Teardown -->
     <div class="tab-pane fade" id="tab-afm" role="tabpanel" aria-labelledby="tab-afm-btn">
 
     <!-- Featured Project: Apple's on-device foundation model, rebuilt (afm-ifp-teardown).
          Figures are the repository README's and the paper's; update them together. -->
     <div class="card card--hue hue-afm reveal">
+      <div class="scene scene--panel" aria-hidden="true">
+        <div class="scene__pic" data-clip="assets/video/home/afm-1920.mp4"><img src="assets/video/home/afm.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async"></div>
+        <ul class="afm-key">
+          <li style="--c:#ffa24a"><b>23</b> experts that always work</li>
+          <li style="--c:#4fe0f5"><b>23 of 348</b> chosen for the question</li>
+          <li style="--c:#9a86ff"><b>44</b> layers with experts</li>
+          <li style="--c:#1fa7a4"><b>12</b> ordinary layers</li>
+        </ul>
+      </div>
       <div class="card-body p-4 p-md-5">
         <div class="row g-0 align-items-center justify-content-center">
           <div class="col-12 text-center">
@@ -2384,7 +2470,7 @@
                   <span class="badge-neutral mono ms-1">paper + code</span>
                 </div>
               </div>
-              <p class="lead mb-0">The language model behind Apple Intelligence on macOS&nbsp;27 (&ldquo;AFM&nbsp;3 Core Advanced&rdquo;), reconstructed from the files Apple Intelligence installs on a Mac and run in llama.cpp on macOS, Windows and Linux &mdash; together with the models that ship alongside it. Nothing is trained or fitted, and every component is checked against Apple&rsquo;s own model wherever Apple exposes a reference. <strong>Code only: no Apple weights, tokenizer or GGUF are included or distributed.</strong> The converter rebuilds the model from the files already on your own Mac.</p>
+              <p class="lead mb-0">The language model behind Apple Intelligence on macOS&nbsp;27 (&ldquo;AFM&nbsp;3 Core Advanced&rdquo;), a mixture of experts, reverse engineered from the files Apple Intelligence installs on a Mac and run in llama.cpp on macOS, Windows and Linux &mdash; together with the models that ship alongside it. Nothing is trained or fitted, and every component is checked against Apple&rsquo;s own model wherever Apple exposes a reference. <strong>Code only: no Apple weights, tokenizer or GGUF are included or distributed.</strong> The converter rebuilds the model from the files already on your own Mac.</p>
             </header>
 
             <div class="pt-actions d-flex flex-wrap justify-content-center align-items-center gap-3">
@@ -2403,9 +2489,9 @@
             </div>
 
             <div class="afm-stats mb-4">
-              <div class="afm-stat"><b>97.0%</b><span>next-token agreement with Apple&rsquo;s live model</span></div>
+              <div class="afm-stat"><b>95.7%</b><span>next-token agreement with Apple&rsquo;s live model, on 100 held-out prompts</span></div>
               <div class="afm-stat"><b>20.3&nbsp;B</b><span>parameters, 2-bit codes carried over bit-exactly</span></div>
-              <div class="afm-stat"><b>17 / 40</b><span>answers identical to Apple&rsquo;s, character for character</span></div>
+              <div class="afm-stat"><b>51 / 100</b><span>held-out answers identical to Apple&rsquo;s, character for character</span></div>
               <div class="afm-stat"><b>99.2%</b><span>of Apple&rsquo;s draft-model decisions reproduced</span></div>
             </div>
 
@@ -2423,7 +2509,7 @@
               <h4 class="h5 fw-bold mb-3">What it shows</h4>
               <ul class="list-unstyled">
                 <li class="mb-2"><strong>The whole model, decoded</strong> &mdash; 56 layers (12 dense + 44 Instruction-Following-Pruned sparse), a 1536-wide residual stream, 16 query / 8 key-value heads and KV sharing across the last 21 layers. Apple&rsquo;s 2-bit codes and fp16 scales go into Q2_K bit-exactly; the prompt template and the expert schedule, which the model files do not contain, are recovered from Apple&rsquo;s runtime</li>
-                <li class="mb-2"><strong>Measured against Apple</strong> &mdash; fed Apple&rsquo;s own answers at temperature&nbsp;0, the reconstruction picks Apple&rsquo;s next token 97.0% of the time (40 prompts, 1,127 answer tokens; 95.3% on a harder 230-prompt set). The misses are near-ties: Apple&rsquo;s token is its second choice in 84% of cases, a gap set by the arithmetic of Apple&rsquo;s compiled Neural Engine program</li>
+                <li class="mb-2"><strong>Measured against Apple</strong> &mdash; fed Apple&rsquo;s own answers at temperature&nbsp;0, the reconstruction picks Apple&rsquo;s next token 95.7% of the time on 100 prompts that played no part in development (2,900 answer tokens; 95.2% on the 230 development prompts). The misses are mostly near-ties: Apple&rsquo;s token is its second choice in 86% of them. Exact equality with Apple&rsquo;s compiled Neural Engine program remains open</li>
                 <li class="mb-2"><strong>The models around it</strong> &mdash; the 26 Apple Intelligence feature adapters as llama.cpp LoRAs (translation agrees on 98.7% of 3,424 tokens), the 9M speculative-decoding draft, the 358M image encoder (cosine 0.98&ndash;0.99 per token against Apple&rsquo;s), and the 300M base model, whose safety guard predicts the public API&rsquo;s guardrail decision on 95 of 100 prompts</li>
                 <li class="mb-2"><strong>The bug that hid it</strong> &mdash; for much of the project the assembled model produced no meaningful predictions. The cause was a single misaligned read: every normalisation gain was taken one element early, found with probes calibrated on a healthy Apple model (Xcode&rsquo;s on-device code model)</li>
               </ul>
@@ -2447,8 +2533,8 @@
                   <ul class="small mb-0 text-start">
                     <li><code>afm2gguf</code>: a standalone converter that reads only your Mac&rsquo;s own assets (about 3 minutes, 6.3&nbsp;GiB GGUF)</li>
                     <li>A llama.cpp patch: the <code>afm</code> and <code>afm-draft</code> architectures and an <code>afm</code> image projector</li>
-                    <li>Prebuilt binaries for Windows, Linux and macOS; <code>tools/eval</code> reproduces every figure</li>
-                    <li>The technical report (LaTeX + PDF) and the correspondence with Apple</li>
+                    <li>Six ready builds of llama.cpp: macOS (Metal), Windows (CPU, Vulkan, CUDA&nbsp;12) and Linux (CPU, Vulkan)</li>
+                    <li>The technical report (PDF, 40&nbsp;pages)</li>
                   </ul>
                 </div>
               </div>
@@ -2461,7 +2547,7 @@
                 <p class="small mb-1"><strong>Category:</strong> Research &mdash; reverse engineering / ML systems</p>
                 <p class="small mb-1"><strong>Languages:</strong> Python &middot; C++ (llama.cpp patch) &middot; Swift &middot; TeX</p>
                 <p class="small mb-1"><strong>Target:</strong> Apple&rsquo;s on-device <code>afmplus-v11.2-ifp</code> (Apple&nbsp;Intelligence, macOS&nbsp;27) and the 300M <code>afmplus-v11.0-pico</code></p>
-                <p class="small mb-1"><strong>Status:</strong> Working port &mdash; 97.0% next-token agreement with Apple&rsquo;s live model; builds at <a href="https://github.com/yu314-coder/afm-ifp-teardown/releases" target="_blank" rel="noopener noreferrer">v1.8.0</a></p>
+                <p class="small mb-1"><strong>Status:</strong> Working port &mdash; 95.7% next-token agreement with Apple&rsquo;s live model on held-out prompts; six builds at <a href="https://github.com/yu314-coder/afm-ifp-teardown/releases" target="_blank" rel="noopener noreferrer">v1.8.0</a></p>
                 <p class="small mb-0 text-muted">Unofficial and not affiliated with or endorsed by Apple. The weights belong to Apple: do not redistribute a GGUF made with the converter.</p>
               </div>
             </div>
@@ -2738,7 +2824,7 @@
   </script>
 
   <script src="assets/js/ui.js?v=20261211-fast" defer></script>
-  <script src="assets/js/film.js?v=2" defer></script>
+  <script src="assets/js/film.js?v=3" defer></script>
 
   <!-- Custom JavaScript (arcade) -->
   <script src="assets/js/main.js?v=20261006-split" defer></script>

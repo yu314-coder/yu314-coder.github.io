@@ -45,8 +45,8 @@
   <link rel="preload" href="assets/fonts/sora-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="assets/css/style.min.css?v=0d61ade8">
-  <link rel="stylesheet" href="assets/css/film.css?v=11">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=bf5eacd0">
+  <link rel="stylesheet" href="assets/css/film.css?v=15">
   <link rel="preload" as="image" href="assets/video/home/storm.webp" media="(min-width: 701px)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/video/home/storm-phone.webp" media="(max-width: 700px)" fetchpriority="high">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
@@ -75,7 +75,7 @@
     </div>
   </nav>
 
-  <!-- The film: four full-screen scenes (assets/css/film.css, assets/js/film.js). The clips are the author's own
+  <!-- The film: five full-screen scenes (assets/css/film.css, assets/js/film.js). The clips are the author's own
        computer-made pictures, cut from the portfolio films; each has a still for no-script, reduced motion and data saving. -->
   <div class="film">
   <header class="hero scene">
@@ -128,6 +128,7 @@
         <p class="miss__key reveal"><b class="me">TrackFormer</b> and <b class="gfs">NOAA GFS</b>, same storm, same start. One of its best forecasts, not an average one.</p>
         <div class="scene__go reveal reveal-delay-2">
           <a href="https://trackformer-weather-lab.euler-yu.workers.dev/live" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Live forecasts</a>
+          <a href="https://apps.apple.com/app/typhooncast/id6840481215" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">On your iPhone</a>
           <a href="trackformer.html" class="btn btn-ghost">How it works</a>
         </div>
       </div>
@@ -147,6 +148,27 @@
     </div>
     <p class="scene__src">Lotus rendered in Blender Local</p>
   </section>
+
+  <section class="scene scene--afm">
+    <div class="scene__pic" data-clip="assets/video/home/afm-1920.mp4"><img src="assets/video/home/afm.webp" alt="" width="1920" height="1080" loading="lazy" decoding="async"></div>
+    <div class="container">
+      <div class="scene__in">
+        <p class="slate reveal">AFM teardown</p>
+        <h2 class="reveal">What is inside Apple&rsquo;s model?</h2>
+        <p class="scene__text reveal reveal-delay-1">The language model behind Apple Intelligence, reverse engineered on an ordinary Mac and rebuilt to run on Windows and Linux too. It is a mixture of experts: 56 layers, and in 44 of them only 46 experts work on your question: 23 that always do, and 23 chosen out of 348.</p>
+        <dl class="afm-nums reveal reveal-delay-1">
+          <div><dt>95.7%</dt><dd>of the next words are Apple&rsquo;s own choice, on 100 questions never used before</dd></div>
+          <div><dt>51 of 100</dt><dd>whole answers are the same, letter for letter</dd></div>
+        </dl>
+        <div class="scene__go reveal reveal-delay-2">
+          <a href="projects.html#tab-afm" class="btn btn-primary">See the teardown</a>
+          <a href="assets/afm/afm_teardown.pdf" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Read the paper</a>
+        </div>
+        <p class="afm-nums__note reveal reveal-delay-2">Unofficial, not connected with Apple. Code and paper only, no Apple files.</p>
+      </div>
+    </div>
+    <p class="scene__src">Computer-made picture of the 56 layers</p>
+  </section>
   </div>
 
   <!-- Stats strip. No top border: the research bar above already draws one,
@@ -163,7 +185,7 @@
       <div class="row g-4">
         <div class="col-6 col-md-3">
           <a class="highlight-item reveal" href="projects.html">
-            <div class="highlight-number"><span class="count" data-count="9">0</span></div>
+            <div class="highlight-number"><span class="count" data-count="11">0</span></div>
             <div class="highlight-label">Apps shipped</div>
             <div class="highlight-sub">across three stores</div>
           </a>
@@ -325,10 +347,31 @@
                   <span class="mono" style="font-size:.76rem; color:var(--ink-3);">iPhone &middot; iPad &middot; CarPlay</span>
                 </div>
               </div>
-              <p class="card-text flex-grow-1">An offline-first driving companion for Taiwan: enforcement cameras, section-speed corridors, published speed limits and public traffic CCTV on one map, with spoken warnings, Live Activities and CarPlay.</p>
+              <p class="card-text flex-grow-1">An offline-first driving companion for Taiwan and other countries: enforcement cameras, section-speed corridors, published speed limits and public traffic CCTV on one map, with spoken warnings, Live Activities and CarPlay.</p>
               <div class="d-flex gap-2 mt-auto align-items-center flex-wrap">
+                <a class="store-badge store-badge-sm" href="https://apps.apple.com/app/speed-camera/id6818002243" target="_blank" rel="noopener noreferrer" aria-label="Download Speedlimit (listed as Speed-Camera) on the App Store"><img src="assets/img/badges/appstore.svg" alt="Download on the App Store" width="120" height="40"></a>
                 <a href="https://github.com/yu314-coder/speed-camera" target="_blank" rel="noopener noreferrer" class="badge-btn">GitHub</a>
                 <a href="projects.html#tab-speedlimit" class="badge-btn">Learn more<span class="visually-hidden"> about Speedlimit</span></a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TyphoonCast: the last of an odd number of apps, so it takes the whole row -->
+        <div class="col-12">
+          <div class="card h-100 reveal">
+            <div class="card-body d-flex flex-column h-100">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="app-icon"><picture><source srcset="assets/img/app-icons/typhooncast.webp" type="image/webp"><img src="assets/img/app-icons/typhooncast.png" alt="TyphoonCast app icon" width="256" height="256" loading="lazy" decoding="async"></picture></span>
+                <div>
+                  <h3 class="h4 mb-1">TyphoonCast <span class="badge-accent ms-1">New</span></h3>
+                  <span class="mono" style="font-size:.76rem; color:var(--ink-3);">iPhone &middot; iPad</span>
+                </div>
+              </div>
+              <p class="card-text flex-grow-1">Where typhoons, hurricanes and cyclones may go in the next five days, and the weather around them. My own model, TrackFormer 1.4, makes the forecast on the device itself. A research forecast, not an official warning.</p>
+              <div class="d-flex gap-2 mt-auto align-items-center flex-wrap">
+                <a class="store-badge store-badge-sm" href="https://apps.apple.com/app/typhooncast/id6840481215" target="_blank" rel="noopener noreferrer" aria-label="Download TyphoonCast on the App Store"><img src="assets/img/badges/appstore.svg" alt="Download on the App Store" width="120" height="40"></a>
+                <a href="projects.html#tab-typhooncast" class="badge-btn">Learn more<span class="visually-hidden"> about TyphoonCast</span></a>
               </div>
             </div>
           </div>
@@ -435,7 +478,7 @@
                   <span class="mono" style="font-size:.76rem; color:var(--ink-3);">reverse engineering · llama.cpp · paper</span>
                 </div>
               </div>
-              <p class="card-text flex-grow-1">Apple Intelligence's on-device language model, rebuilt from the files installed on a Mac and run in llama.cpp on any OS — 97.0% next-token agreement with Apple's live model, plus its adapters, draft model and image encoder. Code and paper only: no Apple weights or tokenizer are redistributed.</p>
+              <p class="card-text flex-grow-1">Apple Intelligence's on-device language model, a mixture of experts, reverse engineered from the files installed on a Mac and run in llama.cpp on any OS — on 100 unseen questions its next token is Apple's own choice 95.7% of the time. Its adapters, draft model, image encoder and the 300M model are rebuilt too. Code and paper only: no Apple weights or tokenizer are redistributed.</p>
               <div class="d-flex gap-2 mt-auto flex-wrap">
                 <a href="https://github.com/yu314-coder/afm-ifp-teardown" target="_blank" rel="noopener noreferrer" class="badge-btn">GitHub</a>
                 <a href="projects.html#tab-afm" class="badge-btn">Learn more<span class="visually-hidden"> about Apple Foundation Model Teardown</span></a>
@@ -710,7 +753,7 @@
   </script>
 
   <script src="assets/js/ui.js?v=20261211-fast" defer></script>
-  <script src="assets/js/film.js?v=2" defer></script>
+  <script src="assets/js/film.js?v=3" defer></script>
   <!-- Custom JavaScript (arcade easter egg) -->
   <script src="assets/js/main.js?v=20261006-split" defer></script>
 

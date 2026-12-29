@@ -67,18 +67,37 @@ html.js .miss.reveal:not(.is-visible) i::before { transform: scaleX(0); }
 .scene--lotus { justify-content: center; --tone: #f08bc0; --scrim: linear-gradient(to right, rgba(2,2,12,.94) 0, rgba(2,2,12,.7) 34%, transparent 62%); }
 .scene--lotus .scene__pic { left: 22%; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 26%); mask-image: linear-gradient(to right, transparent 0, #000 26%); }
 
-/* 5. closing: the street, from rain to sun */
+/* 5. the layers of Apple's model: picture left, words right */
+.scene--afm { justify-content: center; background: #070712; --tone: #4fe0f5; --scrim: linear-gradient(to left, rgba(7,7,18,.86) 0, rgba(7,7,18,.6) 40%, transparent 62%); }
+.scene--afm .scene__in { margin-left: auto; width: min(100%, 34rem); }
+@media (min-width: 992px) { .scene--afm .scene__pic { left: -8%; right: 8%; -webkit-mask-image: linear-gradient(to left, transparent 0, #000 24%); mask-image: linear-gradient(to left, transparent 0, #000 24%); } }
+.scene--afm .scene__pic img, .scene--afm .scene__pic video { object-position: 0 50%; }
+@media (max-width: 991px) { .scene--afm .scene__pic img, .scene--afm .scene__pic video { object-position: 18% 50%; } }
+.afm-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin: 1.6rem 0 0; }
+.afm-nums dt { font-size: clamp(1.7rem, 2.6vw, 2.3rem); font-weight: 700; line-height: 1.1; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.afm-nums dd { margin: .35rem 0 0; font-size: .86rem; line-height: 1.45; color: rgba(244,244,242,.8); }
+.scene .afm-nums__note { margin: 1.1rem 0 0; font-size: .8rem; color: rgba(244,244,242,.66); }
+/* the same picture as the head of its panel on the Projects page */
+.scene--panel { min-height: 0; height: clamp(17rem, 40vw, 29rem); padding: 0; justify-content: center; background: #070712; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.scene--panel .scene__pic img, .scene--panel .scene__pic video { object-fit: contain; object-position: 0 50%; }
+.scene--panel .scene__pic { left: 4%; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 6%); mask-image: linear-gradient(to right, transparent 0, #000 6%); }
+.afm-key { list-style: none; margin: 0; padding: 0; position: absolute; left: 52%; top: 50%; translate: 0 -50%; display: grid; gap: .8rem; font-size: .95rem; color: rgba(244,244,242,.86); }
+.afm-key li { display: flex; align-items: baseline; gap: .55rem; } .afm-key b { color: #fff; font-size: 1.25rem; white-space: nowrap; }
+.afm-key li::before { content: ""; flex: none; width: .7rem; height: .7rem; border-radius: 2px; background: var(--c); }
+@media (max-width: 767px) { .scene--panel { height: 27rem; } .scene--panel .scene__pic { inset: 0 0 auto; height: 66%; -webkit-mask-image: none; mask-image: none; } .scene--panel .scene__pic img, .scene--panel .scene__pic video { object-fit: cover; object-position: 12% 50%; } .afm-key { left: 1.2rem; right: 1.2rem; top: auto; bottom: 1rem; translate: none; gap: .3rem; font-size: .84rem; } .afm-key b { font-size: 1rem; } }
+
+/* 6. closing: the street, from rain to sun */
 .scene--street { --scrim: linear-gradient(to top, rgba(0,0,0,.9) 0, rgba(0,0,0,.6) 34%, transparent 70%); }
 
 @media (max-width: 991px) {
   .scene { padding-inline: .25rem; }
   .scene--math .hero-flow { right: 50%; translate: 50% 0; top: 4.2rem; width: min(78vw, 40vh); }
-  .scene--math, .scene--storm, .scene--lotus { justify-content: flex-end; padding-top: 44vh; }
-  .scene--storm .scene__in { margin: 0; width: auto; }
-  .scene--storm .scene__pic, .scene--lotus .scene__pic { inset: 0 0 auto; height: 54vh; -webkit-mask-image: linear-gradient(to top, transparent 0, #000 40%); mask-image: linear-gradient(to top, transparent 0, #000 40%); }
-  .scene--storm, .scene--lotus { --scrim: none; }
+  .scene--math, .scene--storm, .scene--lotus, .scene--afm { justify-content: flex-end; padding-top: 44vh; }
+  .scene--storm .scene__in, .scene--afm .scene__in { margin: 0; width: auto; }
+  .scene--storm .scene__pic, .scene--lotus .scene__pic, .scene--afm .scene__pic { inset: 0 0 auto; height: 54vh; -webkit-mask-image: linear-gradient(to top, transparent 0, #000 40%); mask-image: linear-gradient(to top, transparent 0, #000 40%); }
+  .scene--storm, .scene--lotus, .scene--afm { --scrim: none; }
   .scene__src { top: 4.6rem; bottom: auto; right: 1rem; }
-  .scene--storm .scene__pic { top: 3.4rem; }
+  .scene--storm .scene__pic, .scene--afm .scene__pic { top: 3.4rem; }
 }
 body[data-device="phone"] .hero.scene { min-height: 100svh; --scrim: linear-gradient(to top, rgba(0,0,0,.92) 0, rgba(0,0,0,.74) 46%, transparent 66%); }
 body[data-device="phone"] .hero.scene .hero-lead { font-weight: 400; }
