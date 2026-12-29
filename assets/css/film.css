@@ -1,4 +1,4 @@
-/* film.css: the home page's full-screen scenes (index.html only; behaviour in assets/js/film.js).
+/* film.css: the home page's full-screen scenes (home, and the openings of the other pages; behaviour in assets/js/film.js).
    Every scene is one screen high and sticks while the next one slides over it. Without JavaScript, with reduced
    motion or with data saving on, the still picture (img) stays and nothing moves. */
 .film { position: relative; background: #000; }
@@ -137,3 +137,34 @@ body.theme-dark .page-header.scene--apps { background: linear-gradient(to bottom
 .scene--apps .scene__pic { mix-blend-mode: normal; -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent); mask-image: linear-gradient(to bottom, #000 84%, transparent); }
 @media (max-width: 991px) { .scene--apps .scene__pic img, .scene--apps .scene__pic video { object-fit: cover; object-position: 100% 50%; } }
 @media (max-width: 991px) { body.theme-dark .page-header.scene--apps { background: linear-gradient(to bottom, #08080c 52%, transparent 72%); } }
+
+/* ---- Projects: every project opens with its own picture, the head of its card ---- */
+.scene--take { min-height: 0; padding: 0; aspect-ratio: 1600 / 728; background: #09090f; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.scene--take .scene__pic.is-waiting img { opacity: 0; }
+.scene--take .scene__src { right: 1rem; bottom: .7rem; top: auto; }
+@media (max-width: 767px) { .scene--take .scene__src { font-size: .66rem; right: .7rem; bottom: .4rem; } }
+
+/* ---- Typhoon Tracks: every storm of the archive ---- */
+.page-header.scene--tracks { background: #05060d; min-height: 84vh; min-height: 84svh; --scrim: linear-gradient(to right, rgba(5,6,13,.96) 0, rgba(5,6,13,.82) 34%, transparent 56%), linear-gradient(to top, #0b0b10 0, transparent 14%); }
+.scene--tracks .scene__pic img, .scene--tracks .scene__pic video { object-position: 100% 60%; }
+.scene--tracks .scene__pic { left: 14%; right: -14%; }
+body.theme-dark .page-header.scene--tracks h1 { max-width: 5em; font-size: clamp(3rem, 7vw, 6.2rem) !important; }
+.scene--tracks .lead-2 { max-width: 28rem; }
+.page-header.scene--tracks .scene__src { font-family: var(--font-mono); font-size: 1rem; color: #fff !important; font-variant-numeric: tabular-nums; bottom: 4.6rem; }
+.wind-key, .lights__key { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.1rem; margin: 1.3rem 0 0; padding: 0; font-size: .8rem; color: rgba(255,255,255,.8); }
+.wind-key li, .lights__key li { display: flex; align-items: center; gap: .45rem; }
+.wind-key li::before { content: ""; width: 1.3rem; height: 3px; background: var(--c); }
+
+/* ---- Store Stats, PyPI Stats: one light for every download (assets/js/lights.js) ---- */
+.page-header.scene--lights { background: radial-gradient(55% 75% at 76% 52%, #14122a 0, transparent 72%); min-height: 82vh; min-height: 82svh; justify-content: center; }
+.lights { position: absolute; z-index: -1; right: 3vw; top: calc(50% + 1.8rem); translate: 0 -50%; width: min(74vh, 42vw); height: min(74vh, 42vw); }
+.scene--lights .lead-2, .lights__say, .lights__key { max-width: min(34rem, 38vw); }
+.lights__say { margin: 1.4rem 0 0; font-size: .95rem; min-height: 3rem; }
+.lights__say b { display: block; font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+.lights__key { min-height: 1.4rem; margin-top: .9rem; }
+.lights__key li::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--c); }
+@media (max-width: 991px) {
+  .page-header.scene--lights { padding-top: calc(5rem + min(84vw, 44vh)); }
+  .lights { right: auto; left: 50%; top: 4.6rem; translate: -50% 0; width: min(84vw, 44vh); height: min(84vw, 44vh); }
+  .scene--lights .lead-2, .lights__say, .lights__key { max-width: none; }
+}

@@ -39,6 +39,7 @@
   <script>if(window.fetch){window.ssGet=function(u){var c=ssGet.c;return c[u]||(c[u]=new Promise(function(res){var n=0,done=0,h=0,t;function again(){if(!h){h=1;clearTimeout(t);go(u+'?h=1',{cache:'no-store'})}}function go(x,o){n++;fetch(x,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){n--;if(done)return;if(d==null&&!h)return again();if(d!=null||!n){done=1;clearTimeout(t);res(d)}})}go(u,{cache:'no-cache'});t=setTimeout(again,2500)}))};ssGet.c={};['assets/store-tracker/data/','assets/appstore-tracker/data/'].forEach(function(b){ssGet(b+'index.json').then(function(a){(a||[]).forEach(function(x){ssGet(b+x.id+'.json')})})})}</script>
 
   <link rel="stylesheet" href="assets/css/style.min.css?v=bf5eacd0">
+  <link rel="stylesheet" href="assets/css/film.css?v=17">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 
   <link rel="stylesheet" href="assets/css/stats.css?v=20261124-metric">
@@ -85,11 +86,14 @@
   </nav>
 
   <!-- Header Section -->
-  <header class="page-header">
+  <header class="page-header scene scene--lights">
+    <canvas class="lights" data-lights="store" role="img" aria-label="One light for every download of my apps, the oldest in the middle"></canvas>
     <div class="container">
       <p class="eyebrow eyebrow--rule">app store analytics</p>
       <h1>Store Stats</h1>
       <p class="lead-2 mb-0">Real download numbers for my published apps, read straight from each store's own reporting &mdash; four on the <strong>Microsoft Store</strong> from Partner Center's acquisitions report, nine on Apple's <strong>App Store</strong> from App Store Connect's sales reports. No estimates and no third-party trackers.</p>
+      <p class="lights__say"><b data-lights-n></b> <span data-lights-say></span></p>
+      <ul class="lights__key" data-lights-key></ul>
     </div>
   </header>
 
@@ -1745,6 +1749,7 @@
   </script>
 
   <script src="assets/js/ui.js?v=20261211-fast" defer></script>
+  <script src="assets/js/lights.js?v=1" defer></script>
   <script src="assets/js/script.js?v=20260722-125409" defer></script>
 </body>
 </html>

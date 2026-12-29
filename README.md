@@ -206,7 +206,8 @@ yu314-coder.github.io/
 │   ├── css/style.css             # also the @font-face rules for assets/fonts; pages link style.min.css (scripts/build_css.sh)
 │   ├── js/                       # ui.js (hero spiral, counters), main.js (navbar, visitor panel),
 │   │                             #   arcade.js (the hidden arcade, fetched only when opened),
-│   │                             #   stats-core.js (store / PyPI charts)
+│   │                             #   stats-core.js (store / PyPI charts), film.js (moving pictures),
+│   │                             #   lights.js (one light per download)
 │   ├── fonts/                    # self-hosted WOFF2 + each family's OFL licence
 │   ├── vendor/bootstrap-5.3.3/   # Bootstrap CSS + JS bundle; pages link the used-rules subset
 │   ├── typhoon-tracker/          # the explorer (index.html · app.js · styles.css)

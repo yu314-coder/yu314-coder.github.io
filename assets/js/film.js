@@ -25,6 +25,11 @@
       names.forEach(function (n) { if (v.currentTime >= n[0]) on = n[1]; });
       if (cap.textContent !== on) cap.textContent = on;
     });
+    // a project's opening waits in the dark for its clip, because its still shows the END of the clip; if the clip can't play, the still comes back
+    if (s.classList.contains("scene--take")) {
+      pic.classList.add("is-waiting");
+      v.addEventListener("error", function () { pic.classList.remove("is-waiting"); });
+    }
     pic.appendChild(v);
     return (s._v = v);
   }
@@ -43,7 +48,7 @@
       var near = r.top < h * 1.6 && r.bottom > -h * .6, seen = r.top < h * .7 && r.bottom > h * .2 && covered < .97;
       var v = near ? clip(s) : s._v;
       if (!v) return;
-      if (seen && !document.hidden) { if (v.paused && !v.ended) { var p = v.play(); if (p) p.catch(function () {}); } }
+      if (seen && !document.hidden) { if (v.paused && !v.ended) { var p = v.play(); if (p) p.catch(function () { if (!document.hidden && v.currentTime === 0) v.parentNode.classList.remove("is-waiting"); }); } }
       else if (!v.paused) v.pause();
     });
   }
