@@ -136,9 +136,11 @@
     var maxD = Math.max.apply(null, dVals.concat([1]));
     var maxC = Math.max.apply(null, series.map(function (s) { return s.c; }).concat([1]));
     var dTicks = niceTicks(maxD, 4), cTicks = niceTicks(maxC, 3);
+    // Room above the tallest bar, so its number is not printed on the bar itself.
+    if (maxD > dTicks[dTicks.length - 1] * 0.94) dTicks.push(2 * dTicks[dTicks.length - 1] - dTicks[dTicks.length - 2]);
     var topMax = dTicks[dTicks.length - 1], botMax = cTicks[cTicks.length - 1];
 
-    var x  = function (i) { return pad.l + (n <= 1 ? iw / 2 : iw * i / (n - 1)); };
+    var x  = function (i) { return pad.l + iw * (i + 0.5) / n; };   // the middle of the slot: the first and last bar stay inside the plot
     var yD = function (v) { return topY + topH - topH * v / topMax; };
     var yC = function (v) { return botY + botH - botH * v / botMax; };
 
@@ -186,12 +188,14 @@
     // Label the peak — the single most-asked question of a chart like this is
     // "what was the best day", and hunting for the tallest bar is a poor way
     // to answer it.
-    var peakLabel = null;
+    var peakLabel = null, peakBox = null;
     if (series[peak].d > 0 && n > 4) {
       var px = x(peak), py = yD(series[peak].d) - 6;
       var anchor = px < pad.l + 24 ? "start" : (px > W - pad.r - 24 ? "end" : "middle");
       peakLabel = el("text", { x: px, y: Math.max(topY + 9, py), "text-anchor": anchor,
         "font-size": 10.5, "font-weight": 700, fill: cPer }, fmt(series[peak].d));
+      var pw = fmt(series[peak].d).length * 6.5;
+      peakBox = { x: anchor === "start" ? px : anchor === "end" ? px - pw : px - pw / 2, w: pw, y: Math.max(topY + 9, py) };
       svg.appendChild(peakLabel);
     }
 
@@ -203,7 +207,7 @@
         "stroke-width": 1.75, "stroke-linejoin": "round", "stroke-linecap": "round",
         opacity: 0.95, "stroke-dasharray": "0" }));
       svg.appendChild(el("text", { x: W - pad.r, y: topY - 6, "text-anchor": "end",
-        "font-size": 10, fill: cAxis }, "line = 7-day average"));
+        "font-size": 10, fill: cAxis }, "line = 7-" + inferGranularity(series) + " average"));
     }
 
     // Cumulative area + line.
@@ -247,6 +251,15 @@
       }
     });
 
+    /* Release marks: {date, label, full, color}. Each lands on the last period starting on or
+       before the release -- the period it affected. One from before the chart has no place. */
+    var placed = (marks || []).map(function (mk) {
+      if (!mk || !mk.date) return null;
+      var idx = -1;
+      for (var i = 0; i < n; i++) { if (series[i].date <= mk.date) idx = i; else break; }
+      return idx < 0 ? null : { mk: mk, i: idx, x: x(idx) };
+    }).filter(Boolean).sort(function (a, b) { return a.x - b.x; });
+
     // Hover: one crosshair down both panels, so a day is read in both at once.
     var tip = el("g", { visibility: "hidden", "pointer-events": "none" });
     var rule = el("line", { stroke: "rgba(255,255,255,0.28)", "stroke-width": 1 });
@@ -259,12 +272,14 @@
     // does not work — SVG collapses runs of whitespace, which is why this
     // rendered as "0Σ5" with the numbers jammed against the sigma.
     var tCum  = el("text", { "font-size": 11, fill: "rgba(255,255,255,0.62)" });
-    [rule, dotD, dotC, trect, tDate, tMain, tCum].forEach(function (e) { tip.appendChild(e); });
+    // releases on the day under the pointer, one line each
+    var tRel = [0, 1, 2, 3, 4].map(function () { return el("text", { "font-size": 10.5, "font-weight": 600 }); });
+    [rule, dotD, dotC, trect, tDate, tMain, tCum].concat(tRel).forEach(function (e) { tip.appendChild(e); });
     svg.appendChild(tip);
 
     var hit = el("rect", { x: pad.l, y: topY, width: iw, height: botY + botH - topY, fill: "transparent" });
     function move(px) {
-      var i = Math.round((px - pad.l) / (iw / Math.max(n - 1, 1)));
+      var i = Math.floor((px - pad.l) / (iw / n));
       i = Math.max(0, Math.min(n - 1, i));
       var s = series[i], xi = x(i);
       rule.setAttribute("x1", xi); rule.setAttribute("x2", xi);
@@ -278,7 +293,14 @@
       var wMain = tMain.getComputedTextLength ? tMain.getComputedTextLength() : 28;
       var wCum  = tCum.getComputedTextLength ? tCum.getComputedTextLength() : 44;
       var GAP = 10;
-      var tw = Math.max(wDate, wMain + GAP + wCum) + 18, th = 34;
+      var here = placed.filter(function (q) { return q.i === i; }), wRel = 0;
+      tRel.forEach(function (t, k) {
+        var q = here[k], more = k === 4 && here.length > 5;
+        t.textContent = more ? "+ " + (here.length - 4) + " more" : q ? (q.mk.full || q.mk.label || "") : "";
+        t.setAttribute("fill", q ? q.mk.color || "#cbd2ff" : "#cbd2ff");
+        if (q) wRel = Math.max(wRel, t.getComputedTextLength ? t.getComputedTextLength() : 120);
+      });
+      var tw = Math.max(wDate, wMain + GAP + wCum, wRel) + 18, th = 34 + Math.min(5, here.length) * 14;
       var tx = Math.min(Math.max(xi - tw / 2, pad.l), W - pad.r - tw);
       var ty = topY + 2;
       trect.setAttribute("x", tx); trect.setAttribute("y", ty);
@@ -286,6 +308,7 @@
       tDate.setAttribute("x", tx + 9); tDate.setAttribute("y", ty + 13);
       tMain.setAttribute("x", tx + 9); tMain.setAttribute("y", ty + 27);
       tCum.setAttribute("x", tx + 9 + wMain + GAP); tCum.setAttribute("y", ty + 27);
+      tRel.forEach(function (t, k) { t.setAttribute("x", tx + 9); t.setAttribute("y", ty + 43 + k * 14); });
       // The tooltip sits in the same band as the peak label, so hovering near
       // the peak would hide the very number it labels. The tooltip states the
       // value anyway, so step the label aside while it is up.
@@ -310,47 +333,47 @@
     });
     svg.appendChild(hit);
 
-    /* Release markers. Drawn LAST so they sit over the bars, but before the transparent hit
-       layer, so pointer behaviour is unchanged. Each mark is {date, label, full, color}; it
-       lands on the last period starting on or before the release -- the period it affected.
-
-       Labels are the VERSION only, horizontal, in the app's own colour, with the app named once
-       in the legend. They used to be the full "App 1.2.3" rotated to read upward, which was the
-       only way to fit five of them; with a full release history there are three times as many
-       and long labels, rotated or not, become a wall. Short ones stagger across three rows and
-       stay readable even when two releases are a day apart. */
-    if (marks && marks.length) {
-      var g = el("g", { class: "ss-marks" });
-      var placed = marks.map(function (mk) {
-        if (!mk || !mk.date) return null;
-        var idx = -1;
-        for (var i = 0; i < n; i++) { if (series[i].date <= mk.date) idx = i; else break; }
-        return idx < 0 ? null : { mk: mk, x: x(idx) };     // before the chart starts: no anchor
-      }).filter(Boolean).sort(function (a, b) { return a.x - b.x; });
-
-      // Four rows, not three: cross-platform apps label their marks "macOS 1.2" rather
-      // than "1.2", and at that width three rows left two labels overlapping.
-      var ROWS = 4, ROW_H = 11, lastX = -1e9, row = 0;
-      placed.forEach(function (q) {
-        var w = ((q.mk.label || "").length * 5.4) + 8;     // monospace at 9px, plus a gap
-        row = (q.x - lastX) < w ? (row + 1) % ROWS : 0;    // only step down when it would collide
-        lastX = q.x;
-        var col = q.mk.color || "rgba(203,210,255,0.55)";
-        // an app going on sale gets a solid, slightly stronger line; an update is dashed
-        var lineAttrs = { x1: q.x, y1: topY, x2: q.x, y2: topY + topH, stroke: col,
-                          "stroke-width": q.mk.launch ? 1.4 : 1,
-                          "stroke-opacity": q.mk.launch ? 0.8 : 0.5 };
-        if (!q.mk.launch) lineAttrs["stroke-dasharray"] = "3 3";
-        g.appendChild(el("line", lineAttrs));
-        var ty = topY + 9 + row * ROW_H;
-        var t = el("text", { x: q.x + 3, y: ty, "font-size": 9,
-          "font-family": "JetBrains Mono, monospace", fill: col,
-          "font-weight": q.mk.launch ? 600 : 400,
-          "fill-opacity": q.mk.approx ? 0.75 : 1 }, q.mk.label || "");
-        t.appendChild(el("title", {}, (q.mk.full || q.mk.label || "") + " \u00b7 " + q.mk.date));
-        g.appendChild(t);
-      });
-      svg.appendChild(g);
+    // Release marks lie over the bars and under the hover box; the hover layer stays on top.
+    if (placed.length) {
+      var g = el("g", { class: "ss-marks", "pointer-events": "none" });
+      var labelW = function (q) { return ((q.mk.label || "").length * 5.4) + 8; };   // monospace at 9px, plus a gap
+      // Too many releases to print (nine apps have 48 between them): each one is then a small
+      // mark on the line under the bars, a dot for a launch and a tick for an update, and
+      // pointing at the day names it. Labels on top of each other said nothing at all.
+      if (placed.reduce(function (t, q) { return t + labelW(q); }, 0) > iw * 0.9 || placed.length > 16) {
+        placed.forEach(function (q) {
+          var col = q.mk.color || "#cbd2ff", y0 = topY + topH;
+          g.appendChild(q.mk.launch
+            ? el("circle", { cx: q.x, cy: y0 + 7, r: 3, fill: col })
+            : el("line", { x1: q.x, x2: q.x, y1: y0 + 3, y2: y0 + 11, stroke: col, "stroke-width": 1.5, "stroke-opacity": .85 }));
+        });
+      } else {
+        // Four rows: cross-platform apps label their marks "macOS 1.2" rather than "1.2".
+        var ROWS = 4, ROW_H = 11, ends = [];
+        placed.forEach(function (q) {
+          var w = labelW(q), row = 0, ty;
+          for (; row < ROWS; row++) {
+            ty = topY + 9 + row * ROW_H;
+            var onPeak = peakBox && Math.abs(peakBox.y - ty) < 11 && q.x < peakBox.x + peakBox.w && q.x + w > peakBox.x;
+            if (!(ends[row] > q.x) && !onPeak) break;
+          }
+          row = Math.min(row, ROWS - 1); ty = topY + 9 + row * ROW_H;
+          ends[row] = q.x + w;
+          var col = q.mk.color || "rgba(203,210,255,0.55)";
+          // an app going on sale gets a solid, slightly stronger line; an update is dashed
+          var lineAttrs = { x1: q.x, y1: topY, x2: q.x, y2: topY + topH, stroke: col,
+                            "stroke-width": q.mk.launch ? 1.4 : 1,
+                            "stroke-opacity": q.mk.launch ? 0.8 : 0.5 };
+          if (!q.mk.launch) lineAttrs["stroke-dasharray"] = "3 3";
+          g.appendChild(el("line", lineAttrs));
+          var left = q.x + w > W - pad.r;     // near the right edge the label goes on the other side
+          g.appendChild(el("text", { x: q.x + (left ? -3 : 3), y: ty, "text-anchor": left ? "end" : "start", "font-size": 9,
+            "font-family": "JetBrains Mono, monospace", fill: col,
+            "font-weight": q.mk.launch ? 600 : 400,
+            "fill-opacity": q.mk.approx ? 0.75 : 1 }, q.mk.label || ""));
+        });
+      }
+      svg.insertBefore(g, tip);
     }
     return svg;
   }
@@ -374,6 +397,12 @@
       0x1F1E6 + cc.charCodeAt(0) - 65, 0x1F1E6 + cc.charCodeAt(1) - 65);
   }
 
+  // A bar's length. Nothing counted draws nothing; a small number stays a sliver, not a pill
+  // as long as one ten times its size.
+  function barStyle(v, max) {
+    return v > 0 ? "width:" + (100 * v / max).toFixed(2) + "%;min-width:3px" : "width:0";
+  }
+
   // Ranked country list. `field` is whichever metric the caller is showing,
   // so the same builder serves downloads and (once Apple publishes them)
   // impressions.
@@ -393,8 +422,7 @@
       row.innerHTML =
         '<span class="ss-geo-flag">' + countryFlag(r.code) + '</span>' +
         '<span class="ss-geo-name"><b>' + countryName(r.code) + '</b>' +
-          '<span class="ss-geo-track"><span class="ss-geo-bar" style="width:' +
-            Math.max(2, Math.round(100 * (r[field] || 0) / max)) + '%"></span></span></span>' +
+          '<span class="ss-geo-track"><span class="ss-geo-bar" style="' + barStyle(r[field], max) + '"></span></span></span>' +
         '<span class="ss-geo-val" title="' + pct + '% of ' + unitWord + '">' + fmt(r[field]) + '</span>';
       list.appendChild(row);
     });
@@ -446,7 +474,7 @@
 
   window.StatsUI = {
     el: el, fmt: fmt, cssVar: cssVar,
-    chart: chart, toSeries: toSeries, inferGranularity: inferGranularity,
+    chart: chart, barStyle: barStyle, toSeries: toSeries, inferGranularity: inferGranularity,
     countryName: countryName, countryFlag: countryFlag, geoBlock: geoBlock,
     fetchJSON: fetchApp, getJSON: getJSON, missingNote: missingNote
   };
