@@ -60,3 +60,26 @@
   // the page itself first, the moving pictures after it
   if (document.readyState === "complete") start(); else addEventListener("load", start);
 })();
+
+/* The app cards on Home: pointing at a card (or reaching it with the Tab key) plays its clip once from the start.
+   Only with a real pointer and without reduced motion; phones keep the still picture. */
+(function () {
+  "use strict";
+  if (!window.matchMedia || !matchMedia("(hover: hover)").matches || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".card__pic[data-hover]").forEach(function (pic) {
+    var card = pic.parentNode, v;
+    function on() {
+      if (!v) {
+        v = document.createElement("video");
+        v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = pic.getAttribute("data-hover"); v.setAttribute("aria-hidden", "true");
+        v.addEventListener("playing", function () { v.classList.add("is-on"); });
+        v.addEventListener("ended", function () { v.classList.remove("is-on"); });
+        pic.appendChild(v);
+      }
+      if (v.paused) { try { v.currentTime = 0; } catch (e) {} var p = v.play(); if (p) p.catch(function () {}); }
+    }
+    function off() { if (v) { v.pause(); v.classList.remove("is-on"); } }
+    card.addEventListener("mouseenter", on); card.addEventListener("mouseleave", off);
+    card.addEventListener("focusin", on); card.addEventListener("focusout", off);
+  });
+})();

@@ -708,3 +708,6 @@ button:not(.chip):not(.mirror-opt) {
   background: rgba(251, 191, 36, 0.08);
   color: #fcd34d;
 }
+
+/* the empty part of a bar: dark like the page, not white */
+.bar-list .bar { background: rgba(255, 255, 255, 0.07); }

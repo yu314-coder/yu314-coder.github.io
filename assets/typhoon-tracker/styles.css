@@ -402,6 +402,7 @@ body {
 
 .tt-source-note { font-size: 12px; color: var(--muted); line-height: 1.6; margin: 0; }
 .tt-source-note a { color: var(--accent); }
+.tt-about .tt-source-note { padding: 4px 16px 16px; max-width: 110ch; font-size: 13px; }
 
 @media (max-width: 780px) {
   .tt-mapwrap { flex-direction: column; }

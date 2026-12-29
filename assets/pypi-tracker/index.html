@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PyPI Download Stats</title>
-    <link rel="stylesheet" href="styles.css?v=20260808e" />
+    <link rel="stylesheet" href="styles.css?v=20261230" />
     <!-- defer so the query controls + Byte paint without waiting on the large
          Plotly bundle; deferred scripts still run in order, so Plotly is
          defined before app.js's loadDefaults() runs. -->
@@ -199,6 +199,16 @@
             document.querySelector('#tracker-form').requestSubmit();
           });
         });
+        // The first answer comes by itself when the tool scrolls into view, instead of a page of zeros.
+        var form = document.querySelector('#tracker-form'), asked = false;
+        form.addEventListener('submit', function () { asked = true; });
+        if ('IntersectionObserver' in window) {
+          var seen = new IntersectionObserver(function (es) {
+            if (!es.some(function (e) { return e.isIntersecting; })) return;
+            seen.disconnect(); if (!asked) form.requestSubmit();
+          }, { threshold: .4 });
+          seen.observe(form);
+        }
       });
     </script>
   </body>

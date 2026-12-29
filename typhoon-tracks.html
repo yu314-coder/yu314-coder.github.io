@@ -45,8 +45,8 @@
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Site stylesheet (single source of truth) -->
-  <link rel="stylesheet" href="assets/css/style.min.css?v=bf5eacd0">
-  <link rel="stylesheet" href="assets/css/film.css?v=17">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=002ff004">
+  <link rel="stylesheet" href="assets/css/film.css?v=18">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 </head>
 <body class="theme-dark tracker-page">
@@ -85,6 +85,20 @@
     <p class="scene__src">1945 to 2026: 2,311 storms</p>
   </header>
 
+  <!-- Interactive Tracker -->
+  <section class="container section tracker-section">
+    <div class="mb-4 reveal tracker-intro">
+      <p class="eyebrow eyebrow--rule">explore a storm</p>
+      <h2>Track &amp; forecast explorer</h2>
+      <p class="lead-2 mb-0">Choose a season and a typhoon, then press play. Switch to <strong>Forecast</strong> when a storm is out there right now.</p>
+      <details class="more"><summary>How the explorer works</summary><p>In <strong>Track</strong> mode, choose a season and a typhoon, then scrub through its path or hit play — wind, pressure, Dvorak number, and wind-circle radii update live on the right; flip to a whole-season view to see every track at once. Switch to <strong>Forecast</strong> to pull the <a href="https://www.jma.go.jp/bosai/map.html#contents=typhoon&amp;lang=en" target="_blank" rel="noopener noreferrer">Japan Meteorological Agency</a>'s official, live 5-day forecast for any typhoon active right now — the real forecast track and its growing probability circles, fetched straight from JMA in your browser. In either mode you can overlay <strong><a href="trackformer.html">TrackFormer</a></strong>, my own weather model: version 1.4 for live storms and storms since 2024, 1.3 for older ones. It starts from weather analyses valid at or before the issue time &mdash; never from another model&rsquo;s forecast or an official agency track &mdash; and forecasts the track and the central pressure out to +120&nbsp;h; wind and category are worked out from that pressure. Only for storms before 1996 does Trackformer 1.1 fill in where 1.3 has no run, and the overlay says so. Experimental research output, not an operational forecast.</p></details>
+    </div>
+
+    <div class="tracker-shell reveal">
+      <iframe id="typhoon-frame" src="assets/typhoon-tracker/index.html?v=cd84b82f" title="Typhoon Track and Wind Radius Explorer" loading="lazy"></iframe>
+    </div>
+  </section>
+
   <!-- Context -->
   <section class="container section-sm">
     <div class="row g-4 reveal">
@@ -110,19 +124,6 @@
           </ul>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- Interactive Tracker -->
-  <section class="container section tracker-section">
-    <div class="mb-4 reveal tracker-intro">
-      <p class="eyebrow eyebrow--rule">explore a storm</p>
-      <h2>Track &amp; forecast explorer</h2>
-      <p class="lead-2 mb-0">In <strong>Track</strong> mode, choose a season and a typhoon, then scrub through its path or hit play — wind, pressure, Dvorak number, and wind-circle radii update live on the right; flip to a whole-season view to see every track at once. Switch to <strong>Forecast</strong> to pull the <a href="https://www.jma.go.jp/bosai/map.html#contents=typhoon&amp;lang=en" target="_blank" rel="noopener noreferrer">Japan Meteorological Agency</a>'s official, live 5-day forecast for any typhoon active right now — the real forecast track and its growing probability circles, fetched straight from JMA in your browser. In either mode you can overlay <strong><a href="trackformer.html">TrackFormer</a></strong>, my own weather model: version 1.4 for live storms and storms since 2024, 1.3 for older ones. It starts from weather analyses valid at or before the issue time &mdash; never from another model&rsquo;s forecast or an official agency track &mdash; and forecasts the track and the central pressure out to +120&nbsp;h; wind and category are worked out from that pressure. Only for storms before 1996 does Trackformer 1.1 fill in where 1.3 has no run, and the overlay says so. Experimental research output, not an operational forecast.</p>
-    </div>
-
-    <div class="tracker-shell reveal">
-      <iframe id="typhoon-frame" src="assets/typhoon-tracker/index.html?v=5d900839" title="Typhoon Track and Wind Radius Explorer" loading="lazy"></iframe>
     </div>
   </section>
 
@@ -244,7 +245,7 @@
 
   <!-- Site motion (scroll-reveal, counters, live PyPI total) -->
   <script src="assets/js/ui.js?v=20261211-fast" defer></script>
-  <script src="assets/js/film.js?v=4" defer></script>
+  <script src="assets/js/film.js?v=5" defer></script>
 
   <!-- Custom JavaScript (arcade / page logic) -->
   <script src="assets/js/script.js?v=20260722-125409" defer></script>

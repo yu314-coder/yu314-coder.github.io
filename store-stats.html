@@ -38,11 +38,11 @@
   <!-- GitHub's servers sometimes sit on one request for 5-12 s (measured 2026-12-10, cached files included), and a page that waits for every file waits for the slowest. A request with no answer after 2.5 s, or one that fails, is asked a second time and the first answer wins. -->
   <script>if(window.fetch){window.ssGet=function(u){var c=ssGet.c;return c[u]||(c[u]=new Promise(function(res){var n=0,done=0,h=0,t;function again(){if(!h){h=1;clearTimeout(t);go(u+'?h=1',{cache:'no-store'})}}function go(x,o){n++;fetch(x,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){n--;if(done)return;if(d==null&&!h)return again();if(d!=null||!n){done=1;clearTimeout(t);res(d)}})}go(u,{cache:'no-cache'});t=setTimeout(again,2500)}))};ssGet.c={};['assets/store-tracker/data/','assets/appstore-tracker/data/'].forEach(function(b){ssGet(b+'index.json').then(function(a){(a||[]).forEach(function(x){ssGet(b+x.id+'.json')})})})}</script>
 
-  <link rel="stylesheet" href="assets/css/style.min.css?v=bf5eacd0">
-  <link rel="stylesheet" href="assets/css/film.css?v=17">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=002ff004">
+  <link rel="stylesheet" href="assets/css/film.css?v=18">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 
-  <link rel="stylesheet" href="assets/css/stats.css?v=20261124-metric">
+  <link rel="stylesheet" href="assets/css/stats.css?v=20261230">
   <style>
     .ss-stk-tip{position:fixed;z-index:2100;pointer-events:none;background:rgba(12,15,26,.96);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;font:500 .74rem/1.5 JetBrains Mono,monospace;color:#e8ecf8;box-shadow:0 8px 24px rgba(0,0,0,.45)}
     .ss-stk-tip b{flex:none;width:.6rem;height:.6rem;border-radius:2px;margin-right:.4rem}
@@ -56,7 +56,7 @@
     @media (max-width:575.98px){.ss-all-pick,.ss-all-pick .ss-metric-sel{width:100%}.ss-all-pick .ss-metric-sel button{flex:1 1 auto;padding:.5rem .2rem;white-space:nowrap;letter-spacing:-.02em}.ss-zoom-head{flex-wrap:wrap}.ss-zoom-head .ss-all-pick{order:1}.ss-zoom-head,.ss-zoom-body{flex:none}}
     .ss-zoom{position:fixed;inset:0;z-index:2000;background:rgba(6,8,16,.94);display:flex;flex-direction:column;padding:1rem 1.25rem;overflow:auto}
     .ss-zoom-head{display:flex;align-items:center;gap:.75rem;margin-bottom:.75rem}
-    .ss-zoom-head h3{flex:1;margin:0;font:700 1.2rem/1.2 Inter,sans-serif;color:#fff}
+    .ss-zoom-head h3{flex:1;margin:0;font:700 1.2rem/1.2 Sora,sans-serif;color:#fff}
     .ss-zoom-body{flex:1;display:flex;align-items:center;justify-content:center;min-height:0}
     .ss-zoom-body .ss-chartwrap{width:100%}
   </style>

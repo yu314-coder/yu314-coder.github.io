@@ -47,9 +47,9 @@
   <script>if(window.fetch){window.ssGet=function(u){var c=ssGet.c;return c[u]||(c[u]=new Promise(function(res){var n=0,done=0,h=0,t;function again(){if(!h){h=1;clearTimeout(t);go(u+'?h=1',{cache:'no-store'})}}function go(x,o){n++;fetch(x,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){n--;if(done)return;if(d==null&&!h)return again();if(d!=null||!n){done=1;clearTimeout(t);res(d)}})}go(u,{cache:'no-cache'});t=setTimeout(again,2500)}))};ssGet.c={};['rmt-denoise','python-to-binary','narrate','ollama-installer','cairometal'].forEach(function(n){ssGet('assets/pypi-tracker/data/'+n+'.json')})}</script>
 
   <!-- Site stylesheet (single source of truth) -->
-  <link rel="stylesheet" href="assets/css/stats.css?v=20261124-metric">
-  <link rel="stylesheet" href="assets/css/style.min.css?v=bf5eacd0">
-  <link rel="stylesheet" href="assets/css/film.css?v=17">
+  <link rel="stylesheet" href="assets/css/stats.css?v=20261230">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=002ff004">
+  <link rel="stylesheet" href="assets/css/film.css?v=18">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 </head>
 <body class="theme-dark">
@@ -142,7 +142,7 @@
           </div>
         </div>
       </div>
-      <div class="col-md-6 col-lg-4 d-flex mb-4 reveal reveal-delay-4">
+      <div class="col-md-6 col-lg-6 d-flex mb-4 reveal reveal-delay-4">
         <div class="card flex-fill">
           <div class="card-body d-flex flex-column">
             <div class="d-flex align-items-center gap-3 mb-3">
@@ -157,7 +157,7 @@
           </div>
         </div>
       </div>
-      <div class="col-md-6 col-lg-4 d-flex mb-4 reveal reveal-delay-4">
+      <div class="col-md-6 col-lg-6 d-flex mb-4 reveal reveal-delay-4">
         <div class="card flex-fill">
           <div class="card-body d-flex flex-column">
             <div class="d-flex align-items-center gap-3 mb-3">
@@ -202,7 +202,7 @@
     </div>
 
     <div class="tracker-shell reveal">
-      <iframe id="pypi-frame" src="assets/pypi-tracker/index.html?v=20260808e" title="PyPI Download Statistics" loading="lazy"></iframe>
+      <iframe id="pypi-frame" src="assets/pypi-tracker/index.html?v=20261230" title="PyPI Download Statistics" loading="lazy"></iframe>
     </div>
   </section>
 

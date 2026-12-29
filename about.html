@@ -42,8 +42,8 @@
   <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 
   <!-- Site stylesheet (single source of truth) -->
-  <link rel="stylesheet" href="assets/css/style.min.css?v=bf5eacd0">
-  <link rel="stylesheet" href="assets/css/film.css?v=17">
+  <link rel="stylesheet" href="assets/css/style.min.css?v=002ff004">
+  <link rel="stylesheet" href="assets/css/film.css?v=18">
   <link rel="preload" as="image" href="assets/video/pages/rain.webp" fetchpriority="high">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 </head>
@@ -147,7 +147,6 @@
 
         <!-- Education Section -->
         <div class="mb-5">
-          <p class="eyebrow eyebrow--rule reveal">Education</p>
           <h2 class="h3 h-sub mb-4 reveal">Education</h2>
           <div class="card reveal">
             <div class="card-body p-4">
@@ -159,7 +158,6 @@
 
         <!-- Skills Section -->
         <div class="mb-5">
-          <p class="eyebrow eyebrow--rule reveal">Skills &amp; expertise</p>
           <h2 class="h3 h-sub mb-4 reveal">Skills &amp; Expertise</h2>
           <div class="row g-3">
             <div class="col-md-6">
@@ -221,7 +219,6 @@
 
         <!-- Interests Section -->
         <div class="mb-5">
-          <p class="eyebrow eyebrow--rule reveal">Interests</p>
           <h2 class="h3 h-sub mb-4 reveal">Interests</h2>
           <div class="card reveal">
             <div class="card-body p-4">
@@ -240,7 +237,6 @@
 
         <!-- Timeline Section -->
         <div class="mb-5">
-          <p class="eyebrow eyebrow--rule reveal">Experience &amp; timeline</p>
           <h2 class="h3 h-sub mb-4 reveal">Experience &amp; Timeline</h2>
           <div class="timeline">
             <div class="timeline-item reveal">
@@ -253,6 +249,10 @@
             <div class="timeline-item reveal">
               <p class="timeline-date">2026</p>
               <h3 class="h5 h-sub">Weather forecasting &mdash; Trackformer</h3>
+              <div class="scene scene--take scene--tl">
+                <div class="scene__pic" data-clip="assets/video/panels/typhooncast.mp4" data-once><img src="assets/video/panels/typhooncast.webp" alt="" width="1600" height="728" loading="lazy" decoding="async"></div>
+                <p class="scene__src">Left: a real forecast of 15 October 2026. Right: TyphoonCast</p>
+              </div>
               <p>A typhoon-track model running as a quantised ONNX file small enough to sit in a browser tab, driving both the live JMA overlay and hindcasts of past storms on the
               <a href="typhoon-tracks.html">Typhoon Tracks</a> page. The interesting part was the honesty problem: knowing, and saying, how much of a drawn track is the model and how much is persistence. The newest version, <a href="trackformer.html">TrackFormer&nbsp;1.4</a>, forecasts the weather of the whole globe and cyclones in every ocean.</p>
             </div>
@@ -260,6 +260,10 @@
             <div class="timeline-item reveal">
               <p class="timeline-date">2026</p>
               <h3 class="h5 h-sub">Eleven apps across three stores</h3>
+              <div class="scene scene--take scene--tl">
+                <div class="scene__pic" data-clip="assets/video/panels/manim.mp4" data-once><img src="assets/video/panels/manim.webp" alt="" width="1600" height="728" loading="lazy" decoding="async"></div>
+                <p class="scene__src">ManimStudio, recorded in the app</p>
+              </div>
               <p><strong>App&nbsp;Store &amp; Mac&nbsp;App&nbsp;Store</strong> &mdash; ManimStudio, EigenDenoise, SidecarBridge, WhisperKit, GPS-location-app, Bootbox, Blender Local, Speedlimit (listed as Speed-Camera), TyphoonCast.<br>
               <strong>Microsoft&nbsp;Store</strong> &mdash; ManimStudio, Generalized Covariance Matrix, t-SNE Visualization, SidecarBridge.<br><br>
               EigenDenoise and Generalized Covariance Matrix are the paper made usable: the eigenvalue-support result turned into an image denoiser. Real download numbers for all of them are on the <a href="store-stats.html">Store Stats</a> page &mdash; including the ones that barely registered, since publishing only the flattering numbers would defeat the point.</p>
@@ -268,6 +272,10 @@
             <div class="timeline-item reveal">
               <p class="timeline-date">2026</p>
               <h3 class="h5 h-sub">Python where it is not supposed to run</h3>
+              <div class="scene scene--take scene--tl">
+                <div class="scene__pic" data-clip="assets/video/panels/pylib.mp4" data-once><img src="assets/video/panels/pylib.webp" alt="" width="1600" height="728" loading="lazy" decoding="async"></div>
+                <p class="scene__src">python-ios-lib: about 180 Python packages, offline</p>
+              </div>
               <p><strong><a href="https://github.com/yu314-coder/python-ios-lib" target="_blank" rel="noopener noreferrer">python-ios-lib</a></strong> &mdash; a Python&nbsp;3.14 runtime for iOS and iPadOS with 30+ native libraries, including the <strong>first public native PyTorch build on iOS</strong> and a Metal GPU bridge worth a 2&ndash;10&times; on-device training speedup.<br><br>
               <strong><a href="https://github.com/yu314-coder/CodeBench" target="_blank" rel="noopener noreferrer">CodeBench</a></strong> &mdash; an offline developer and scientific workstation for iPad and Mac: Monaco editor, a real terminal, C/C++/Fortran, on-device pdflatex, and local LLMs.<br><br>
               <strong>Bootbox</strong> and the WebAssembly work (<a href="https://github.com/yu314-coder/qemu-wasm" target="_blank" rel="noopener noreferrer">qemu-wasm</a>, <a href="https://github.com/yu314-coder/container2wasm" target="_blank" rel="noopener noreferrer">container2wasm</a>) &mdash; booting whole operating systems in a browser tab.</p>
@@ -276,6 +284,10 @@
             <div class="timeline-item reveal">
               <p class="timeline-date">2026</p>
               <h3 class="h5 h-sub">Five packages on PyPI</h3>
+              <div class="scene scene--take scene--tl">
+                <div class="scene__pic" data-clip="assets/video/panels/py2bin.mp4" data-once><img src="assets/video/panels/py2bin.webp" alt="" width="1600" height="728" loading="lazy" decoding="async"></div>
+                <p class="scene__src">python-to-binary: machine code made from seven lines of Python</p>
+              </div>
               <p><strong>rmt-denoise</strong> (random-matrix image denoising, the library counterpart to EigenDenoise), <strong>cairometal</strong> (pycairo-compatible 2D vector graphics on the Apple GPU via Metal &mdash; the first GPU cairo on PyPI), <strong>python-to-binary</strong> (Python&nbsp;&rarr;&nbsp;machine code with no C toolchain, assembler, linker, or dependencies at all), <strong>narrate</strong>, and <strong>ollama-installer</strong>.
               Download numbers &mdash; with mirror traffic separated out &mdash; are on the <a href="pypi-stats.html">PyPI Stats</a> page.</p>
             </div>
@@ -283,6 +295,10 @@
             <div class="timeline-item reveal">
               <p class="timeline-date">2025</p>
               <h3 class="h5 h-sub">S.-T. Yau High School Science Award &mdash; Bronze Medal, Grand Finals</h3>
+              <div class="scene scene--take scene--tl">
+                <div class="scene__pic" data-clip="assets/video/panels/gencov.mp4" data-once><img src="assets/video/panels/gencov.webp" alt="" width="1600" height="728" loading="lazy" decoding="async"></div>
+                <p class="scene__src">The method: the eigenvalues end where the curve turns around</p>
+              </div>
               <p class="mono mb-3" style="font-size:.76rem; color:var(--ink-3); letter-spacing:.02em;">2025 丘成桐中學科學獎總決賽</p>
               <p class="pull-quote serif mb-3">Geometric analysis of the eigenvalue range of the generalized covariance matrix &mdash; explicit support bounds for two-point limiting measures, via the Intermediate Value Theorem and Stieltjes transform inversion.</p>
               <p class="serif">Bronze in Mathematics at the Grand Finals, top four in the world, after Silver at the Asia regional. Applications in statistics, signal processing, and wireless communications. Published in peer-reviewed form the following July.</p>
@@ -337,7 +353,7 @@
 
   <!-- Site motion -->
   <script src="assets/js/ui.js?v=20261211-fast" defer></script>
-  <script src="assets/js/film.js?v=4" defer></script>
+  <script src="assets/js/film.js?v=5" defer></script>
 
   <!-- Custom JavaScript (arcade) -->
   <script src="assets/js/script.js?v=20260722-125409" defer></script>

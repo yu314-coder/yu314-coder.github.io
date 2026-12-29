@@ -1636,12 +1636,6 @@ body[data-device] .device-chip { display: inline-flex; }
   content: var(--device-label, "");
 }
 
-/* Recolor the footer/nav chrome subtly per device */
-body[data-device="phone"] .navbar.scrolled,
-body[data-device="phone"] footer { background: linear-gradient(90deg, #1f0a1c 0%, #2a0f1d 100%) !important; }
-body[data-device="tablet"] .navbar.scrolled,
-body[data-device="tablet"] footer { background: linear-gradient(90deg, #062a2f 0%, #08313a 100%) !important; }
-
 /* Phone-specific layout tightening */
 body[data-device="phone"] .hero { min-height: 88vh; }
 body[data-device="phone"] .hero h1 { font-size: clamp(2rem, 8vw, 2.6rem); }
@@ -1676,8 +1670,8 @@ body[data-device="desktop"] .spotlight-card:hover { transform: translateY(-7px);
 
 /* ---------------------------------------------------------------------------
    Device chip — touch ergonomics
-   The chip doubles as the (unlisted) watchlist trigger, so on phones and tablets
-   it has to behave like a real button. Three iOS-specific problems:
+   Only a label since the watchlist trigger moved to the hero spiral (701bad88); it
+   keeps a full touch target. Three iOS-specific problems:
    1. double-tap zooms Safari instead of reaching the handler -> touch-action
    2. 39px tall is under Apple's 44px minimum target
    3. bottom:18px can sit under the Safari toolbar / home indicator -> safe-area
@@ -1708,6 +1702,20 @@ body[data-device="tablet"] .device-chip::before {
   box-shadow: 0 0 0 3px rgba(255,255,255,0.28), 0 6px 18px rgba(0,0,0,0.22);
 }
 @media (prefers-reduced-motion: reduce) { .device-chip.is-armed { transform: none; } }
+
+/* 2026-12-30: the chip is a small quiet button in the corner, so it no longer covers the text. It stays a
+   button (44 px on touch screens) and says its name when pointed at or tapped. */
+.device-chip,
+body[data-device="phone"] .device-chip,
+body[data-device="tablet"] .device-chip {
+  min-width: 38px; min-height: 38px; padding: 0 10px; gap: 0; justify-content: center;
+  opacity: .45; background: rgba(20,20,30,.78); box-shadow: none;
+}
+body[data-device="phone"] .device-chip,
+body[data-device="tablet"] .device-chip { min-width: 44px; min-height: 44px; right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+.device-chip::after { font-size: 0; }
+.device-chip:hover, .device-chip.is-armed { opacity: 1 !important; gap: 8px !important; }
+.device-chip:hover::after, .device-chip.is-armed::after { font-size: .78rem; }
 
 /* =============================================================================
    20. Data-display layer — grids, stat tiles, matrices, flows, benchmark bars
