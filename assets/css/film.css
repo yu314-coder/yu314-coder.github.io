@@ -155,36 +155,6 @@ body.theme-dark .page-header.scene--tracks h1 { max-width: 5em; font-size: clamp
 .wind-key li { display: flex; align-items: center; gap: .45rem; }
 .wind-key li::before { content: ""; width: 1.3rem; height: 3px; background: var(--c); }
 
-/* ---- Store Stats, PyPI Stats: a tower of lights for every app (assets/js/lights.js) ---- */
-.page-header.scene--lights { background: radial-gradient(48% 46% at 76% 52%, #14122a 0, transparent 100%); min-height: 82vh; min-height: 82svh; justify-content: center; }
-.lights__fig { position: absolute; z-index: 0; right: 4vw; top: calc(50% + 1.8rem); translate: 0 -50%; width: 39vw; }
-.lights { display: block; width: 100%; height: min(52vh, 34vw); }
-.scene--lights .lead-2, .lights__say { max-width: min(34rem, 38vw); }
-@media (min-width: 992px) { body.theme-dark .page-header.scene--lights h1 { font-size: min(6.8rem, 7.2vw) !important; white-space: nowrap; } }
-.lights__say { margin: 1.4rem 0 0; font-size: .95rem; min-height: 3rem; }
-.lights__say b { display: block; font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.1; color: #fff; }
-.lights__key { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: .7rem 0 0; padding: 0; min-height: 6.2rem; text-align: center; }
-.lights__key li { display: flex; flex-direction: column; align-items: center; gap: .3rem; min-width: 0; padding: 0 .2rem; }
-.lights__key b { font: 700 1rem/1.1 var(--font-head, Sora), sans-serif; color: #fff; }
-.lights__key em { font: 500 .68rem/1.3 Sora, sans-serif; color: rgba(255,255,255,.72); }
-.lights__icon { width: 2.3rem; height: 2.3rem; border-radius: 24%; overflow: hidden; }
-.lights__icon:empty { border: 1px dashed rgba(255,255,255,.3); }
-.lights__icon img { width: 100%; height: 100%; display: block; }
-@media (max-width: 991px) {
-  .page-header.scene--lights { padding-top: calc(12.6rem + 34vh); }
-  .lights__fig { right: 4vw; left: 4vw; top: 5.4rem; translate: none; width: auto; }
-  .lights { height: 34vh; }
-  .scene--lights .lead-2, .lights__say { max-width: none; }
-}
-@media (max-width: 575px) {
-  .page-header.scene--lights { padding-top: calc(11rem + 32vh); }
-  .lights { height: 32vh; }
-  .lights__key { min-height: 4rem; }
-  .lights__key b { font-size: .8rem; }
-  .lights__key em { font-size: .62rem; }
-  [data-lights="store"] + .lights__key li:not(:last-child) em { display: none; }   /* the icon says it; names are in the lists below */
-}
-
 /* ---- Pictures on the app cards of Home; pointing at a card plays its clip ---- */
 .card__pic { position: relative; aspect-ratio: 1600 / 728; overflow: hidden; background: #09090f; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .card__pic img, .card__pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

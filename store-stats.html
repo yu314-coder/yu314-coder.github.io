@@ -39,10 +39,10 @@
   <script>if(window.fetch){window.ssGet=function(u){var c=ssGet.c;return c[u]||(c[u]=new Promise(function(res){var n=0,done=0,h=0,t;function again(){if(!h){h=1;clearTimeout(t);go(u+'?h=1',{cache:'no-store'})}}function go(x,o){n++;fetch(x,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){n--;if(done)return;if(d==null&&!h)return again();if(d!=null||!n){done=1;clearTimeout(t);res(d)}})}go(u,{cache:'no-cache'});t=setTimeout(again,2500)}))};ssGet.c={};['assets/store-tracker/data/','assets/appstore-tracker/data/'].forEach(function(b){ssGet(b+'index.json').then(function(a){(a||[]).forEach(function(x){ssGet(b+x.id+'.json')})})})}</script>
 
   <link rel="stylesheet" href="assets/css/style.min.css?v=002ff004">
-  <link rel="stylesheet" href="assets/css/film.css?v=19">
+  <link rel="stylesheet" href="assets/css/film.css?v=20">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 
-  <link rel="stylesheet" href="assets/css/stats.css?v=20261230b">
+  <link rel="stylesheet" href="assets/css/stats.css?v=20261230c">
   <style>
     .ss-stk-tip{position:fixed;z-index:2100;pointer-events:none;background:rgba(12,15,26,.96);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;font:500 .74rem/1.5 JetBrains Mono,monospace;color:#e8ecf8;box-shadow:0 8px 24px rgba(0,0,0,.45)}
     .ss-stk-tip b{flex:none;width:.6rem;height:.6rem;border-radius:2px;margin-right:.4rem}
@@ -86,16 +86,11 @@
   </nav>
 
   <!-- Header Section -->
-  <header class="page-header scene scene--lights">
-    <div class="lights__fig">
-      <canvas class="lights" data-lights="store" role="img" aria-label="A tower of lights for every app, one light for ten downloads"></canvas>
-      <ul class="lights__key" data-lights-key></ul>
-    </div>
+  <header class="page-header">
     <div class="container">
       <p class="eyebrow eyebrow--rule">app store analytics</p>
       <h1>Store Stats</h1>
       <p class="lead-2 mb-0">Real download numbers for my published apps, read from each store's own reports: nine on the <strong>App Store</strong>, four on the <strong>Microsoft Store</strong>.</p>
-      <p class="lights__say"><b data-lights-n></b> <span data-lights-say></span></p>
     </div>
   </header>
 
@@ -805,7 +800,7 @@
 
     // Store-ID -> app-icon asset, so tabs and panel headers show the real icon
     // used everywhere else on the site (privacy.html, projects.html, index.html).
-    var ICONS = window.SS_ICONS = {     // the opening (lights.js) shows them too
+    var ICONS = {
       "9NZFT55DVCBS": ["manimstudio-win", "ManimStudio icon"],
       "9P969D6N7P6J": ["t-sne", "t-SNE Visualization icon"],
       "9NZJ475S7B01": ["generalized-covariance", "Generalized Covariance Matrix icon"],
@@ -1762,7 +1757,6 @@
   </script>
 
   <script src="assets/js/ui.js?v=20261211-fast" defer></script>
-  <script src="assets/js/lights.js?v=2" defer></script>
   <script src="assets/js/script.js?v=20260722-125409" defer></script>
 </body>
 </html>

@@ -47,9 +47,9 @@
   <script>if(window.fetch){window.ssGet=function(u){var c=ssGet.c;return c[u]||(c[u]=new Promise(function(res){var n=0,done=0,h=0,t;function again(){if(!h){h=1;clearTimeout(t);go(u+'?h=1',{cache:'no-store'})}}function go(x,o){n++;fetch(x,o).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){n--;if(done)return;if(d==null&&!h)return again();if(d!=null||!n){done=1;clearTimeout(t);res(d)}})}go(u,{cache:'no-cache'});t=setTimeout(again,2500)}))};ssGet.c={};['rmt-denoise','python-to-binary','narrate','ollama-installer','cairometal'].forEach(function(n){ssGet('assets/pypi-tracker/data/'+n+'.json')})}</script>
 
   <!-- Site stylesheet (single source of truth) -->
-  <link rel="stylesheet" href="assets/css/stats.css?v=20261230b">
+  <link rel="stylesheet" href="assets/css/stats.css?v=20261230c">
   <link rel="stylesheet" href="assets/css/style.min.css?v=002ff004">
-  <link rel="stylesheet" href="assets/css/film.css?v=19">
+  <link rel="stylesheet" href="assets/css/film.css?v=20">
   <script>document.documentElement.classList.add('js');addEventListener('load',function(){setTimeout(function(){if(document.querySelector('.reveal')&&!document.querySelector('.reveal.is-visible')){document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible')})}},1400)})</script>
 </head>
 <body class="theme-dark">
@@ -77,16 +77,11 @@
   </nav>
 
   <!-- Header Section -->
-  <header class="page-header scene scene--lights">
-    <div class="lights__fig">
-      <canvas class="lights" data-lights="pypi" role="img" aria-label="A tower of lights for every package, one light for ten installs"></canvas>
-      <ul class="lights__key" data-lights-key></ul>
-    </div>
+  <header class="page-header">
     <div class="container">
       <p class="eyebrow eyebrow--rule">pypi analytics</p>
       <h1>PyPI Stats</h1>
       <p class="lead-2 mb-0">Live download analytics for my open-source Python packages across rmt-denoise, cairometal, narrate, ollama-installer, and python-to-binary.<span data-live-downloads-wrap> — <span id="live-downloads" style="font-variant-numeric:normal">&hellip;</span> fetches logged all-time, mirrors included; the count below has them removed.</span></p>
-      <p class="lights__say"><b data-lights-n></b> <span data-lights-say></span></p>
     </div>
   </header>
 
@@ -479,7 +474,6 @@
   </script>
 
   <script src="assets/js/ui.js?v=20261211-fast" defer></script>
-  <script src="assets/js/lights.js?v=2" defer></script>
 
   <!-- Custom JavaScript (arcade / page logic) -->
   <script src="assets/js/script.js?v=20260722-125409" defer></script>
